@@ -107,11 +107,39 @@ The AI returns data, and code decides how it looks, so the design is the same ev
 
 ## Screenshots
 
-| | |
-|---|---|
-| ![n8n canvas](docs/screenshots/canvas.png) | ![Weekly email](docs/screenshots/weekly-email.png) |
-| ![Job check form](docs/screenshots/form.png) | ![Answer page](docs/screenshots/answer-page.png) |
-| ![Notion board](docs/screenshots/notion-board.png) | ![Error alert](docs/screenshots/error-alert.png) |
+### The weekly workflow in n8n
+
+![The weekly workflow in n8n](docs/screenshots/canvas.png)
+
+### What I get every week
+
+<table>
+  <tr>
+    <th width="50%">Weekly email</th>
+    <th width="50%">Error alert</th>
+  </tr>
+  <tr>
+    <td valign="top"><img src="docs/screenshots/weekly-email.png" alt="Weekly learning email"></td>
+    <td valign="top"><img src="docs/screenshots/error-alert.png" alt="Error alert email"></td>
+  </tr>
+</table>
+
+**Notion learning board** — updated by the agent every week
+
+![Notion learning board](docs/screenshots/notion-board.png)
+
+### Checking one job
+
+<table>
+  <tr>
+    <th width="50%">1. Paste the job</th>
+    <th width="50%">2. Get the answer</th>
+  </tr>
+  <tr>
+    <td valign="top"><img src="docs/screenshots/form.png" alt="Job check form"></td>
+    <td valign="top"><img src="docs/screenshots/answer-page.png" alt="Answer page with a match score"></td>
+  </tr>
+</table>
 
 ---
 
