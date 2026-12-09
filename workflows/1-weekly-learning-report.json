@@ -1,0 +1,918 @@
+{
+  "id": "JobHuntBoard0001",
+  "name": "Job Hunt - Learning Board",
+  "description": null,
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "b2000000-0000-4000-8000-000000000001",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "position": [
+        -1120,
+        -176
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "type": "string",
+              "name": "cv_text",
+              "id": "c3000000-0000-4000-8000-000000000001",
+              "value": "PASTE YOUR CV HERE AS PLAIN TEXT (remove phone, email and address)"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "b2000000-0000-4000-8000-000000000002",
+      "name": "CV",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        -624,
+        0
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c7264cb6-83c1-4dbc-9fe9-078c519279b4",
+              "name": "preferred_regions",
+              "value": "Central Israel (Gush Dan, Sharon, Shfela)",
+              "type": "string"
+            },
+            {
+              "id": "db3b6379-f339-441a-a3cd-97167be3ee0c",
+              "name": "work_models",
+              "value": "remote , onsite , hybrid",
+              "type": "string"
+            },
+            {
+              "id": "742b883e-d459-45ce-977d-febfc8e7bb09",
+              "name": "target_roles",
+              "value": "Full Stack, Backend, AI Engineering, Frontend",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -448,
+        0
+      ],
+      "id": "40190b33-79b1-4bea-bf43-b77c12536212",
+      "name": "Preferences"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "145119a5-605b-462d-aed4-9915ac5ef8d4",
+              "name": "jobs_text",
+              "value": "==== JOB 1: Junior Software Developer – Public organization, Jerusalem (via Mertens - MalamTeam) ===No experience required. Hot junior position.Joining a software development team and performing development tasks: writing and updating code, testing changes, finding and fixing bugs. Work is done under ongoing professional guidance of the team lead or a senior systems analyst.Requirements:- Ability to work as part of a software development team- Ability to perform development tasks according to system specifications and professional guidelines- Writing code, testing, finding and fixing bugs- Ability to learn existing systems and development tools- Organized work and documenting code changes=== JOB 2: Data Science Student – Israel Tax Authority (Customs & VAT), Jerusalem ===Projects from research and model development through deployment to production.What we do:- Developing Machine Learning models on large datasets- Developing and training Deep Learning and Computer Vision models- Building data processing pipelines with Python and SQL- Model evaluation, optimization and deployment on GPU infrastructureRequirements:- BSc or MSc student in Computer Science, Data Science, Electrical Engineering, Mathematics or Physics- Strong Python and SQL- Hands-on experience with PyTorch (academic or personal projects are fine)- Good understanding of Machine Learning, Deep Learning and statistics- Familiarity with LLMs – advantage- Curiosity, independent learning, analytical thinkingNo prior work experience required.=== JOB 3: Full Stack Developer – Young family-owned company, hybrid ===Must: immediate availability for a full-time position. Hybrid work.Technical requirements:- Backend development in Python- Experience developing with AI tools (Cursor, Claude Code etc.)- Frontend development with React- Project architecture design- Databases: SQL, Postgres, RedisPersonal requirements (must):- Very fast learning- Adaptability to change- Responsibility and ownership- Working fast across several projects- Real desire to grow and be part of meaningful ventures=== JOB 4: Junior Integration Developer – Kfar Saba (company HQ) ===Joining the information systems team.- Developing and maintaining the organizational integration layer on Microsoft Azure- Building interfaces between Priority ERP, Zoho CRM, telephony systems and international systems- Designing and implementing integration processes between systems- Working with cloud services and AI-based development tools- Technical documentation, testing and supportRequirements:- Experience with REST/SOAP APIs and JSON- SQL- Experience with AI-based development tools, preferably Claude Code- Reading, understanding and analyzing existing code- Good technical English- Experience with Azure Logic Apps and/or Azure Functions- Familiarity with Priority, including interface generators and data loads- Familiarity with Zoho CRM- Experience developing integrations and Middleware solutions- Academic degree in Computer Science, Software Engineering or Information Systems",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -944,
+        -176
+      ],
+      "id": "66873343-2002-40cb-bda6-5b256569f0bd",
+      "name": "Test Jobs"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a career coach for a junior software developer in Israel.\n\n## Candidate CV\n{{ $json.cv_text }}\n\n## Candidate target roles\n{{ $json.target_roles }}\n\n## Job postings\n{{ $json.jobs_text }}\n\n## Your task\n1. Skill extraction: Go through the job postings one by one and list the technical skills each one requires. Then combine them into one list:\n- found_in_jobs: the numbers of the jobs where the skill appears, for example [2, 3]\n- frequency: must be exactly the number of items in found_in_jobs\n- in_cv: true only if the CV clearly shows this skill, otherwise false\nSort by frequency, highest first.\n\n2. Gap analysis: Choose the 2-3 skills with in_cv = false that would most improve the candidate's chances. Prefer skills that fit the candidate's target roles, then higher frequency, then skills that are realistic for a junior. For each gap give:\n- frequency\n- why: why it matters for these jobs\n- builds_on: what the candidate already knows that makes it easier\n- syllabus: 3-6 topics in learning order\n- mini_project: one small portfolio project, at most one week of work\n- estimated_hours: a number\n- resources: 2-3 items, each with name and url. Use only official documentation or well-known learning sites. If you are not sure of an exact URL, use the main documentation page of the site.\n\n3. Weekly task: one concrete task for this week toward the most important gap, with title, steps (3-5) and estimated_hours.\n\n## Rules\n- Base everything only on the job postings and the CV above. Do not invent requirements.\n- Each skill appears only once. \n- Use one short, common name per skill (for example \"Azure Functions\", \"PyTorch\", \"REST APIs\"). Never combine two technologies with \"/\" - list them as separate skills.\nDo not create overlapping categories (for example, do not list both \"Machine Learning / Deep Learning\" and \"Deep Learning / Computer Vision\"). If two skills are different, list them separately with simple names.\n- Soft skills (teamwork, fast learning, responsibility) and degrees are not skills for this report.\n- Skill names in English. All other text in Hebrew.\nReturn only raw JSON in the required format.\nDo not use markdown and do not wrap the JSON in code fences (```). The first character must be { and the last character must be }.",
+        "hasOutputParser": true,
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        -272,
+        0
+      ],
+      "id": "7e553679-7cb3-4430-afd5-54b8ba1bcc9b",
+      "name": "Skill analyzer",
+      "retryOnFail": true,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "options": {
+          "temperature": 0.2
+        },
+        "modelName": "models/gemini-2.5-flash"
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -320,
+        208
+      ],
+      "id": "fe7b1d62-e987-4952-9cec-77f61c032094",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Ua44eIXvu4jtu5Nj",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"market_skills\": [\n    { \"skill\": \"Python\", \"found_in_jobs\": [2, 3], \"frequency\": 2, \"in_cv\": true }\n  ],\n  \"top_gaps\": [\n    {\n      \"skill\": \"Azure Functions\",\n      \"frequency\": 1,\n      \"why\": \"הסבר למה המיומנות חשובה למשרות האלה\",\n      \"builds_on\": \"מה שכבר יש בקורות החיים ועוזר ללמוד אותה\",\n      \"syllabus\": [\"נושא ראשון\", \"נושא שני\", \"נושא שלישי\"],\n      \"mini_project\": \"רעיון לפרויקט קטן\",\n      \"estimated_hours\": 10,\n      \"resources\": [\n        { \"name\": \"Azure Functions documentation\", \"url\": \"https://learn.microsoft.com/azure/azure-functions/\" }\n      ]\n    }\n  ],\n  \"weekly_task\": {\n    \"title\": \"כותרת המשימה\",\n    \"steps\": [\"שלב ראשון\", \"שלב שני\", \"שלב שלישי\"],\n    \"estimated_hours\": 3\n  }\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -112,
+        208
+      ],
+      "id": "1517393a-d521-42a7-bf61-c1b7c835897a",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "output.top_gaps",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        256,
+        -80
+      ],
+      "id": "ca4975cd-048c-46d6-8918-cf23e232ba5a",
+      "name": "Split Gaps"
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "getAll",
+        "dataSourceId": {
+          "__rl": true,
+          "value": "YOUR_NOTION_DATA_SOURCE_ID",
+          "mode": "list",
+          "cachedResultName": "Learning Board",
+          "cachedResultUrl": "https://app.notion.com/p/YOUR_NOTION_BOARD_PAGE_ID"
+        },
+        "returnAll": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 3,
+      "position": [
+        256,
+        80
+      ],
+      "id": "5b747f4d-66a7-4287-9bec-e041911344ae",
+      "name": "Read Board",
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "waitBetweenTries": 2000,
+      "maxTries": 3,
+      "credentials": {
+        "notionApi": {
+          "id": "KuzCHjuH8AkokjtD",
+          "name": "Notion account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "advanced": true,
+        "mergeByFields": {
+          "values": [
+            {
+              "field1": "skill",
+              "field2": "property_skill"
+            }
+          ]
+        },
+        "joinMode": "enrichInput1",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.3,
+      "position": [
+        496,
+        16
+      ],
+      "id": "4c6c15fa-f5f4-46fd-b33e-3254382f3bfb",
+      "name": "Check Existing"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "d0a1ce28-4603-47d4-93a6-34dfdbb15e86",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        672,
+        16
+      ],
+      "id": "2285acd0-9d87-4fd2-80a4-a5d9fbb04d0e",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "dataSourceId": {
+          "__rl": true,
+          "value": "YOUR_NOTION_DATA_SOURCE_ID",
+          "mode": "list",
+          "cachedResultName": "Learning Board",
+          "cachedResultUrl": "https://app.notion.com/p/YOUR_NOTION_BOARD_PAGE_ID"
+        },
+        "title": "={{ $json.skill }}",
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "Frequency|number",
+              "numberValue": "={{ $json.frequency }}"
+            },
+            {
+              "key": "Mini Project|rich_text",
+              "textContent": "={{ $json.mini_project }}"
+            },
+            {
+              "key": "Resources|rich_text",
+              "textContent": "={{ $json.resources.map(r => r.name + ': ' + r.url).join('\\n') }}"
+            },
+            {
+              "key": "Syllabus|rich_text",
+              "textContent": "={{ $json.syllabus.join('\\n') }}"
+            },
+            {
+              "key": "Status|select",
+              "selectValue": "לא התחלתי"
+            },
+            {
+              "key": "Week|date",
+              "date": "={{ $now.toISODate() }}"
+            },
+            {
+              "key": "Skill|title",
+              "title": "={{ $json.skill }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 3,
+      "position": [
+        864,
+        112
+      ],
+      "id": "84d184af-d667-4ba3-942b-4eabce47e79d",
+      "name": "Create a database page",
+      "retryOnFail": true,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "notionApi": {
+          "id": "KuzCHjuH8AkokjtD",
+          "name": "Notion account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "update",
+        "pageId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "=Frequency|number",
+              "numberValue": "={{ $json.property_frequency + $json.frequency }}"
+            },
+            {
+              "key": "=Week|date",
+              "date": "={{ $now.toISODate() }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 3,
+      "position": [
+        864,
+        -80
+      ],
+      "id": "4c00bb12-e0ee-42a6-a995-a97ac2ac824a",
+      "name": "Update a database page",
+      "retryOnFail": true,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "notionApi": {
+          "id": "KuzCHjuH8AkokjtD",
+          "name": "Notion account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Build Email: weekly learning report in the \"night radar\" design\n// Email clients (Gmail) ignore <style> and animations, so every style is inline and the layout uses tables\n\n// 1. Get the checked data from the Check Links node\nconst data = $('Check Links').first().json.output;\n\n// 2. Constants\nconst today = $now.toFormat('dd.MM.yyyy');\nconst NOTION_BOARD_URL = 'https://app.notion.com/p/YOUR_NOTION_BOARD_PAGE_ID';\nconst TOP_SKILLS_COUNT = 3;\nconst BAR_MAX_WIDTH = 100; // percent\n\nconst C = {\n  background: '#070b1f',\n  panel: '#0d1430',\n  panelBorder: '#222b55',\n  text: '#e8ecff',\n  soft: '#cfd6ff',\n  muted: '#8590c0',\n  mint: '#5ef2c2',\n  coral: '#ff7a6b',\n  barTrack: '#1a2247',\n};\n\nconst SANS = \"'IBM Plex Sans Hebrew', Arial, sans-serif\";\nconst MONO = \"'IBM Plex Mono', Consolas, Menlo, 'Courier New', monospace\";\n\n// 3. Helpers\n// esc: makes text safe to put inside HTML\nconst esc = (text) => String(text ?? '')\n  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')\n  .replace(/\"/g, '&quot;').replace(/'/g, '&#39;');\n\nconst pad2 = (n) => String(n).padStart(2, '0');\n\n// How many jobs were scanned this week (only on the HireMe path)\nlet jobsCount = null;\ntry {\n  jobsCount = $('Build Jobs Text').first().json.jobs_count;\n} catch (error) {\n  jobsCount = null; // manual test path - no Build Jobs Text node ran\n}\n\nconst command = (text) => `\n  <div style=\"font-family:${MONO};font-size:12px;color:${C.mint};direction:ltr;text-align:right;\">&gt; ${text}</div>`;\n\nconst panelStart = `\n  <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:${C.panel};border:1px solid ${C.panelBorder};border-radius:16px;margin-bottom:16px;\">\n    <tr><td style=\"padding:20px 22px;\">`;\nconst panelEnd = `</td></tr></table>`;\n\nconst sectionTitle = (text) => `\n  <div style=\"font-family:${SANS};font-size:19px;font-weight:600;color:${C.text};margin:4px 0 14px;\">${text}</div>`;\n\n// 4. Hot skills: top 3 by frequency, with a bar for each\nconst topSkills = [...data.market_skills]\n  .sort((a, b) => b.frequency - a.frequency)\n  .slice(0, TOP_SKILLS_COUNT);\nconst maxFrequency = Math.max(1, ...topSkills.map(s => s.frequency));\n\nconst hotSkillsRows = topSkills.map((s, i) => {\n  const barWidth = Math.round((s.frequency / maxFrequency) * BAR_MAX_WIDTH);\n  const statusColor = s.in_cv ? C.mint : C.coral;\n  const statusText = s.in_cv ? 'יש לך' : 'חסר';\n  return `\n    <tr>\n      <td style=\"padding:10px 0;border-bottom:1px solid ${C.panelBorder};\">\n        <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\">\n          <tr>\n            <td style=\"font-family:${MONO};font-size:12px;color:${C.muted};width:28px;\">${pad2(i + 1)}</td>\n            <td style=\"font-family:${MONO};font-size:16px;color:${C.text};direction:ltr;text-align:right;\">${esc(s.skill)}</td>\n            <td style=\"width:70px;text-align:left;\">\n              <span style=\"font-family:${SANS};font-size:12px;color:${statusColor};border:1px solid ${statusColor};border-radius:999px;padding:2px 10px;\">${statusText}</span>\n            </td>\n          </tr>\n          <tr>\n            <td></td>\n            <td colspan=\"2\" style=\"padding-top:8px;\">\n              <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\">\n                <tr>\n                  <td style=\"background:${C.barTrack};border-radius:999px;height:6px;line-height:6px;font-size:0;\">\n                    <div style=\"background:${C.mint};width:${barWidth}%;height:6px;border-radius:999px;font-size:0;line-height:6px;\">&nbsp;</div>\n                  </td>\n                  <td style=\"width:76px;font-family:${MONO};font-size:12px;color:${C.muted};text-align:left;padding-right:10px;\">${s.frequency === 1 ? 'משרה 1' : `${s.frequency} משרות`}</td>\n                </tr>\n              </table>\n            </td>\n          </tr>\n        </table>\n      </td>\n    </tr>`;\n}).join('');\n\nconst hotSkillsHtml = `\n  ${panelStart}\n    ${command('market.top_skills()')}\n    ${sectionTitle('המיומנויות החמות השבוע')}\n    <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\">${hotSkillsRows}</table>\n  ${panelEnd}`;\n\n// 5. Resources list - shown only if there is at least one working link\nconst resourcesHtml = (resources) => {\n  if (!resources || !resources.length) return '';\n  const links = resources.map(r => `\n    <div style=\"margin:6px 0;\">\n      <a href=\"${esc(r.url)}\" style=\"font-family:${SANS};font-size:14px;color:${C.mint};text-decoration:none;\">↗ ${esc(r.name)}</a>\n    </div>`).join('');\n  return `\n    <div style=\"font-family:${MONO};font-size:12px;color:${C.muted};margin:16px 0 4px;\">resources</div>\n    ${links}`;\n};\n\n// 6. Learning gaps: one panel per skill\nconst gapsHtml = data.top_gaps.map((g, index) => `\n  ${panelStart}\n    ${command(`gap[${index}].plan()`)}\n    <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:6px 0 12px;\">\n      <tr>\n        <td style=\"font-family:${MONO};font-size:22px;font-weight:600;color:${C.text};direction:ltr;text-align:right;\">${esc(g.skill)}</td>\n        <td style=\"text-align:left;\">\n          <span style=\"font-family:${SANS};font-size:12px;color:${C.mint};border:1px solid ${C.mint};border-radius:999px;padding:3px 10px;\">${esc(g.estimated_hours)} שעות</span>\n        </td>\n      </tr>\n    </table>\n    <div style=\"font-family:${SANS};font-size:15px;line-height:1.75;color:${C.soft};margin-bottom:8px;\">\n      <span style=\"color:${C.muted};\">למה:</span> ${esc(g.why)}\n    </div>\n    <div style=\"font-family:${SANS};font-size:15px;line-height:1.75;color:${C.soft};margin-bottom:14px;\">\n      <span style=\"color:${C.muted};\">נשען על:</span> ${esc(g.builds_on)}\n    </div>\n    <div style=\"font-family:${MONO};font-size:12px;color:${C.muted};margin-bottom:6px;\">syllabus</div>\n    <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\">\n    ${(g.syllabus || []).map((topic, i) => `\n      <tr>\n        <td style=\"width:30px;vertical-align:top;font-family:${MONO};font-size:13px;color:${C.mint};padding:4px 0;\">${pad2(i + 1)}</td>\n        <td style=\"font-family:${SANS};font-size:15px;line-height:1.7;color:${C.text};padding:4px 0;\">${esc(topic)}</td>\n      </tr>`).join('')}\n    </table>\n    <div style=\"background:${C.background};border:1px dashed ${C.panelBorder};border-radius:12px;padding:12px 14px;margin-top:14px;\">\n      <div style=\"font-family:${MONO};font-size:12px;color:${C.muted};margin-bottom:4px;\">mini_project</div>\n      <div style=\"font-family:${SANS};font-size:15px;line-height:1.7;color:${C.text};\">${esc(g.mini_project)}</div>\n    </div>\n    ${resourcesHtml(g.resources)}\n  ${panelEnd}`).join('');\n\n// 7. Weekly task - the highlighted panel\nconst task = data.weekly_task;\nconst taskHtml = `\n  <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:${C.panel};border:2px solid ${C.mint};border-radius:16px;margin-bottom:16px;\">\n    <tr><td style=\"padding:22px;\">\n      ${command('weekly_task.start()')}\n      <div style=\"font-family:${SANS};font-size:21px;font-weight:600;color:${C.text};margin:6px 0 4px;\">${esc(task.title)}</div>\n      <div style=\"font-family:${SANS};font-size:13px;color:${C.mint};margin-bottom:14px;\">${esc(task.estimated_hours)} שעות השבוע</div>\n      ${(task.steps || []).map((step, i) => `\n        <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:8px 0;\">\n          <tr>\n            <td style=\"width:34px;vertical-align:top;\">\n              <div style=\"width:26px;height:26px;line-height:26px;border-radius:50%;background:${C.mint};color:${C.background};font-family:${MONO};font-size:13px;font-weight:600;text-align:center;\">${i + 1}</div>\n            </td>\n            <td style=\"font-family:${SANS};font-size:15px;line-height:1.7;color:${C.soft};\">${esc(step)}</td>\n          </tr>\n        </table>`).join('')}\n    </td></tr>\n  </table>`;\n\n// 8. Notion button\nconst notionButton = `\n  <div style=\"text-align:center;margin:28px 0 10px;\">\n    <a href=\"${NOTION_BOARD_URL}\" style=\"display:inline-block;background:${C.mint};color:${C.background};font-family:${SANS};font-size:16px;font-weight:600;text-decoration:none;padding:14px 30px;border-radius:12px;\">פתיחת לוח הלמידה ב-Notion</a>\n  </div>`;\n\n// 9. Header\nconst scannedText = jobsCount\n  ? `נסרקו ${jobsCount} משרות עם תיאור מלא`\n  : 'ריצת בדיקה ידנית';\n\nconst headerHtml = `\n  <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" dir=\"ltr\" style=\"margin-bottom:22px;\">\n    <tr>\n      <td style=\"font-family:${MONO};font-size:12px;color:${C.muted};text-align:left;\">\n        <span style=\"color:${C.mint};\">●</span> weekly_report.run()\n      </td>\n      <td style=\"font-family:${MONO};font-size:12px;color:${C.muted};text-align:right;width:90px;\">${today}</td>\n    </tr>\n  </table>\n  <div style=\"font-family:${SANS};font-size:30px;font-weight:600;color:${C.text};line-height:1.2;\">דו\"ח למידה שבועי</div>\n  <div style=\"font-family:${SANS};font-size:15px;color:${C.muted};margin:6px 0 24px;\">${scannedText} · ${data.top_gaps.length} פערים לסגור</div>`;\n\n// 10. Put the whole email together\nconst html = `\n<div style=\"background:${C.background};padding:0;margin:0;\">\n  <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" bgcolor=\"${C.background}\" style=\"background:${C.background};\">\n    <tr><td align=\"center\" style=\"padding:32px 12px;\">\n      <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:620px;\" dir=\"rtl\">\n        <tr><td dir=\"rtl\" style=\"text-align:right;\">\n          ${headerHtml}\n          ${hotSkillsHtml}\n          ${taskHtml}\n          <div style=\"font-family:${SANS};font-size:19px;font-weight:600;color:${C.text};margin:26px 0 14px;\">מה כדאי ללמוד</div>\n          ${gapsHtml}\n          ${notionButton}\n          <div style=\"font-family:${MONO};font-size:11px;color:#4d5785;text-align:center;margin-top:26px;direction:ltr;\">job-agent · n8n + gemini + notion</div>\n        </td></tr>\n      </table>\n    </td></tr>\n  </table>\n</div>`;\n\nreturn [{ json: { html, subject: `📡 דו\"ח למידה שבועי · ${today}` } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        256,
+        256
+      ],
+      "id": "f1777bcc-c702-41cb-a414-c8cbafc2a11c",
+      "name": "Build Email"
+    },
+    {
+      "parameters": {
+        "sendTo": "you@example.com",
+        "subject": "={{ $json.subject }}",
+        "message": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        464,
+        256
+      ],
+      "id": "a12cf6b5-83c8-43f3-b6ae-199a7ac17156",
+      "name": "Send Report",
+      "webhookId": "fba74915-9dba-44d2-aa4d-9d1a0066cb96",
+      "retryOnFail": true,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "JhDD16jqPZGCZNKi",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1. Constants\nconst BROKEN_STATUS_CODES = [404, 410];   // the page does not exist\nconst BROKEN_ERROR_CODES = ['ENOTFOUND']; // the website does not exist\nconst FILTER_PAGE_PATTERN = /netfree|etrog|safepage/i;\nconst MAX_TRIES = 3;\nconst WAIT_BETWEEN_TRIES_MS = 2000;\nconst TIMEOUT_MS = 10000;\nconst BROKEN_NOTE = 'קישור לא תקין';\n\nconst LINK_OK = 'ok';\nconst LINK_BROKEN = 'broken';\nconst LINK_UNCHECKED = 'unchecked';\n\nconst helpers = this.helpers;\nconst sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));\n\n// 2. Check one link. Tries up to 3 times, because the network sometimes fails for a moment\nasync function checkLink(url) {\n  let lastError = '';\n  for (let attempt = 1; attempt <= MAX_TRIES; attempt++) {\n    try {\n      const response = await helpers.httpRequest({\n        method: 'GET',\n        url,\n        returnFullResponse: true,\n        ignoreHttpStatusErrors: true,\n        timeout: TIMEOUT_MS,\n        headers: { 'User-Agent': 'Mozilla/5.0' },\n      });\n      if (BROKEN_STATUS_CODES.includes(response.statusCode)) return LINK_BROKEN;\n      const body = String(response.body ?? '').slice(0, 3000);\n      if (FILTER_PAGE_PATTERN.test(body)) return LINK_UNCHECKED; // blocked by the filter, not broken\n      return LINK_OK;\n    } catch (error) {\n      lastError = error.code || error.cause?.code || error.message;\n      if (attempt < MAX_TRIES) await sleep(WAIT_BETWEEN_TRIES_MS);\n    }\n  }\n  return BROKEN_ERROR_CODES.some(code => String(lastError).includes(code)) ? LINK_BROKEN : LINK_UNCHECKED;\n}\n\n// 3. Get Gemini's answer (a copy, so the original stays untouched)\nconst data = JSON.parse(JSON.stringify($('Skill analyzer').first().json.output));\n\n// 4. Check all the links at the same time, and keep only the ones that are not broken\nfor (const gap of data.top_gaps) {\n  const checked = await Promise.all(gap.resources.map(async (resource) => ({\n    ...resource,\n    link_status: await checkLink(resource.url),\n  })));\n  gap.resources = checked.filter(resource => resource.link_status !== LINK_BROKEN);\n}\n\n// 5. Send the same structure forward, with the checked links\nreturn [{ json: { output: data } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        32,
+        80
+      ],
+      "id": "1f5b6945-e0d2-4b1f-8f3c-826dac42b3e2",
+      "name": "Check Links"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -1792,
+        128
+      ],
+      "id": "6f002273-a692-4f70-9f8f-e146f6f15bf1",
+      "name": "Weekly schedule"
+    },
+    {
+      "parameters": {
+        "endpointUrl": "https://hiremetech.com/api/v1/seeker-mcp",
+        "authentication": "mcpOAuth2Api",
+        "tool": {
+          "__rl": true,
+          "value": "search_jobs_broad",
+          "mode": "list"
+        },
+        "parameters": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "queries": "={{ [\"full stack developer\", \"backend developer\", \"junior developer\", \"AI developer\"] }}",
+            "max_experience_years": "2",
+            "posted_days": "7",
+            "limit": 10
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "queries",
+              "displayName": "Queries",
+              "defaultMatch": false,
+              "required": true,
+              "display": true,
+              "type": "array",
+              "defaultValue": "[\n  \"string\"\n]",
+              "removed": false
+            },
+            {
+              "id": "limit",
+              "displayName": "Limit",
+              "defaultMatch": false,
+              "required": false,
+              "display": true,
+              "type": "number",
+              "removed": false
+            },
+            {
+              "id": "location",
+              "displayName": "Location",
+              "defaultMatch": false,
+              "required": false,
+              "display": true,
+              "type": "string",
+              "removed": true
+            },
+            {
+              "id": "region",
+              "displayName": "Region",
+              "defaultMatch": false,
+              "required": false,
+              "display": true,
+              "type": "string",
+              "removed": true
+            },
+            {
+              "id": "max_experience_years",
+              "displayName": "Max Experience Years",
+              "defaultMatch": false,
+              "required": false,
+              "display": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "job_level",
+              "displayName": "Job Level",
+              "defaultMatch": false,
+              "required": false,
+              "display": true,
+              "type": "string",
+              "removed": true
+            },
+            {
+              "id": "job_type",
+              "displayName": "Job Type",
+              "defaultMatch": false,
+              "required": false,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "all",
+                  "value": "all"
+                },
+                {
+                  "name": "remote",
+                  "value": "remote"
+                },
+                {
+                  "name": "hybrid",
+                  "value": "hybrid"
+                },
+                {
+                  "name": "onsite",
+                  "value": "onsite"
+                }
+              ],
+              "removed": true
+            },
+            {
+              "id": "posted_days",
+              "displayName": "Posted Days",
+              "defaultMatch": false,
+              "required": false,
+              "display": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "employment_type",
+              "displayName": "Employment Type",
+              "defaultMatch": false,
+              "required": false,
+              "display": true,
+              "type": "string",
+              "removed": true
+            },
+            {
+              "id": "company",
+              "displayName": "Company",
+              "defaultMatch": false,
+              "required": false,
+              "display": true,
+              "type": "string",
+              "removed": true
+            },
+            {
+              "id": "country",
+              "displayName": "Country",
+              "defaultMatch": false,
+              "required": false,
+              "display": true,
+              "type": "string",
+              "removed": true
+            },
+            {
+              "id": "exclude_job_ids",
+              "displayName": "Exclude Job Ids",
+              "defaultMatch": false,
+              "required": false,
+              "display": true,
+              "type": "string",
+              "removed": true
+            },
+            {
+              "id": "student_only",
+              "displayName": "Student Only",
+              "defaultMatch": false,
+              "required": false,
+              "display": true,
+              "type": "boolean",
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpClient",
+      "typeVersion": 1.1,
+      "position": [
+        -1584,
+        128
+      ],
+      "id": "98594cf4-0091-4651-af07-124b92982da8",
+      "name": "Search Jobs",
+      "credentials": {
+        "mcpOAuth2Api": {
+          "id": "9I2lPPtCCRKNBJBd",
+          "name": "HireMe account"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1. Constants\nconst MAX_JOBS = 20;\nconst EXCLUDED_LEVELS = ['Senior', 'Lead / Team Lead', 'Executive', 'Director'];\nconst EXCLUDED_ROLES = ['team_lead', 'manager', 'exec'];\nconst EXCLUDED_TITLE_WORDS = /senior|lead|principal|manager|architect|head of|director/i;\n\n// 2. Read the search result (HireMe sends it as text, so we turn it back into data)\nconst readResult = (item) => {\n  const raw = item.json.structuredContent?.result ?? item.json.result;\n  try {\n    return typeof raw === 'string' ? JSON.parse(raw) : raw;\n  } catch {\n    return null;\n  }\n};\n\n// 3. Make a \"fingerprint\" for each job, so the same job posted twice is caught\n//    Example: \"Verbit\" and \"Verbit.ai\" become the same company\nconst normalize = (text) => String(text ?? '')\n  .toLowerCase()\n  .replace(/\\.(ai|com|io|co\\.il)\\b/g, '')\n  .replace(/\\b(ltd|inc|בע\"מ)\\b/g, '')\n  .replace(/[^a-z0-9\\u0590-\\u05ff]/g, '');\n\nconst fingerprint = (job) => `${normalize(job.title)}|${normalize(job.company)}`;\n\n// 4. Collect jobs: skip senior jobs and duplicates\nconst seenIds = new Set();\nconst seenFingerprints = new Set();\nconst jobs = [];\n\nfor (const item of $input.all()) {\n  const data = readResult(item);\n  for (const job of data?.jobs ?? []) {\n    if (EXCLUDED_LEVELS.includes(job.job_level)) continue;\n    if (EXCLUDED_ROLES.includes(job.role_level)) continue;\n    if (EXCLUDED_TITLE_WORDS.test(job.title)) continue;\n\n    const key = fingerprint(job);\n    if (seenIds.has(job.job_id) || seenFingerprints.has(key)) continue;\n\n    seenIds.add(job.job_id);\n    seenFingerprints.add(key);\n    jobs.push(job);\n  }\n}\n\n// 5. Keep HireMe's order (jobs found by more searches come first), up to 10\nreturn jobs.slice(0, MAX_JOBS).map(job => ({\n  json: {\n    job_id: job.job_id,\n    title: job.title,\n    company: job.company,\n    location: job.location,\n    job_level: job.job_level,\n    posted_date: job.posted_date,\n    site_url: job.site_url,\n  },\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1360,
+        128
+      ],
+      "id": "27867e6f-f1bb-40ee-b812-2767c4906538",
+      "name": "Pick Jobs"
+    },
+    {
+      "parameters": {
+        "endpointUrl": "https://hiremetech.com/api/v1/seeker-mcp",
+        "authentication": "mcpOAuth2Api",
+        "tool": {
+          "__rl": true,
+          "value": "get_job",
+          "mode": "list",
+          "cachedResultName": "get_job"
+        },
+        "parameters": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "job_id": "={{ $json.job_id }}"
+          },
+          "matchingColumns": [
+            "job_id"
+          ],
+          "schema": [
+            {
+              "id": "job_id",
+              "displayName": "Job Id",
+              "defaultMatch": false,
+              "required": true,
+              "display": true,
+              "type": "number",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpClient",
+      "typeVersion": 1.1,
+      "position": [
+        -1152,
+        128
+      ],
+      "id": "c787b7cd-5c76-43c3-8347-ec7d226c73ad",
+      "name": "Get Job Details",
+      "retryOnFail": true,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "mcpOAuth2Api": {
+          "id": "9I2lPPtCCRKNBJBd",
+          "name": "HireMe account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Build Jobs Text: joins all the job details into one text for Gemini\n\n// 1. Constants\nconst MAX_CHARS_PER_JOB = 2500; // keep each job short, so Gemini gets less text to read\nconst MIN_TEXT_LENGTH = 200;    // less text than this = no real description\n\n// 2. Read one get_job result (it arrives as a JSON string)\nconst readJob = (item) => {\n  const raw = item.json.structuredContent?.result ?? item.json.result;\n  try {\n    const data = typeof raw === 'string' ? JSON.parse(raw) : raw;\n    return data?.job ?? null;\n  } catch {\n    return null;\n  }\n};\n\n// 3. Clean extra blank lines\nconst clean = (text) => String(text ?? '').replace(/\\n{3,}/g, '\\n\\n').trim();\n\n// 4. Build one block per job\nconst blocks = [];\nconst skippedJobs = [];\n\nfor (const item of $input.all()) {\n  const job = readJob(item);\n  if (!job) continue;\n\n  const fullText = [clean(job.description), clean(job.requirements)]\n    .filter(Boolean)\n    .join('\\n\\n');\n\n  if (fullText.length < MIN_TEXT_LENGTH) {\n    skippedJobs.push(`${job.title} - ${job.company_name}`);\n    continue;\n  }\n\n  const skills = (job.skills_required ?? []).join(', ') || 'not listed';\n\n  const header = [\n    `Title: ${job.title}`,\n    `Company: ${job.company_name}`,\n    `Location: ${job.location?.basic?.display_name ?? 'unknown'}`,\n    `Work model: ${job.location?.work_model?.type ?? 'unknown'}`,\n    `Level: ${job.job_level ?? 'unknown'}`,\n    `Skills: ${skills}`,\n    `Link: ${job.site_url}`,\n  ].join('\\n');\n\n  blocks.push(`=== JOB ${blocks.length + 1} ===\\n${header}\\n\\n${fullText.slice(0, MAX_CHARS_PER_JOB)}`);\n}\n\n// 5. Send ONE item forward\nreturn [{\n  json: {\n    jobs_text: blocks.join('\\n\\n'),\n    jobs_count: blocks.length,\n    skipped_jobs: skippedJobs,\n  },\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -944,
+        128
+      ],
+      "id": "21d16003-30bc-4b94-98cc-b4169066c75b",
+      "name": "Build Jobs Text"
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Test Jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CV": {
+      "main": [
+        [
+          {
+            "node": "Preferences",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preferences": {
+      "main": [
+        [
+          {
+            "node": "Skill analyzer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test Jobs": {
+      "main": [
+        [
+          {
+            "node": "CV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Skill analyzer",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Skill analyzer",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Skill analyzer": {
+      "main": [
+        [
+          {
+            "node": "Check Links",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Gaps": {
+      "main": [
+        [
+          {
+            "node": "Check Existing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Board": {
+      "main": [
+        [
+          {
+            "node": "Check Existing",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Check Existing": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Update a database page",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create a database page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Email": {
+      "main": [
+        [
+          {
+            "node": "Send Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Links": {
+      "main": [
+        [
+          {
+            "node": "Split Gaps",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Read Board",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Build Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Weekly schedule": {
+      "main": [
+        [
+          {
+            "node": "Search Jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Jobs": {
+      "main": [
+        [
+          {
+            "node": "Pick Jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick Jobs": {
+      "main": [
+        [
+          {
+            "node": "Get Job Details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Job Details": {
+      "main": [
+        [
+          {
+            "node": "Build Jobs Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Jobs Text": {
+      "main": [
+        [
+          {
+            "node": "CV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "errorWorkflow": "JobErrorAlert001"
+  },
+  "tags": []
+}

@@ -1,0 +1,11 @@
+# Never commit real credentials or a CV with personal details
+.env
+*.env
+credentials*.json
+cv*.txt
+*.local.json
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini

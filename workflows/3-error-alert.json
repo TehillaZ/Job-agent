@@ -1,0 +1,87 @@
+{
+  "id": "JobErrorAlert001",
+  "name": "Job Hunt - Error Alert",
+  "description": null,
+  "active": false,
+  "nodes": [
+    {
+      "id": "e3000000-0000-4000-8000-000000000001",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "e3000000-0000-4000-8000-000000000002",
+      "name": "Build Alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Build Alert: an email that says which workflow failed, where and why\n\n// 1. Constants\nconst C = {\n  background: '#070b1f',\n  panel: '#0d1430',\n  panelBorder: '#222b55',\n  text: '#e8ecff',\n  soft: '#cfd6ff',\n  muted: '#8590c0',\n  coral: '#ff7a6b',\n  mint: '#5ef2c2',\n};\nconst SANS = \"'IBM Plex Sans Hebrew', Arial, sans-serif\";\nconst MONO = \"'IBM Plex Mono', Consolas, Menlo, 'Courier New', monospace\";\nconst MAX_MESSAGE_LENGTH = 600;\nconst UNKNOWN = 'לא ידוע';\n\n// 2. Helpers\nconst esc = (text) => String(text ?? '')\n  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')\n  .replace(/\"/g, '&quot;').replace(/'/g, '&#39;');\n\nconst isSafeLink = (url) => /^https?:\\/\\//i.test(String(url ?? '').trim());\n\n// 3. Read the error details (the Error Trigger has two shapes: a failed node, or a failed trigger)\nconst data = $input.first().json;\nconst workflowName = data.workflow?.name || UNKNOWN;\nconst failedNode = data.execution?.lastNodeExecuted || data.trigger?.node?.name || UNKNOWN;\nconst errorMessage = String(data.execution?.error?.message || data.trigger?.error?.message || UNKNOWN)\n  .slice(0, MAX_MESSAGE_LENGTH);\nconst executionUrl = data.execution?.url;\nconst executionId = data.execution?.id || '-';\nconst when = $now.toFormat('dd.MM.yyyy · HH:mm');\n\n// 4. One line of details\nconst row = (label, value, mono = false) => `\n  <tr>\n    <td style=\"font-family:${SANS};font-size:13px;color:${C.muted};padding:8px 0;width:110px;vertical-align:top;\">${label}</td>\n    <td style=\"font-family:${mono ? MONO : SANS};font-size:15px;color:${C.text};padding:8px 0;\">${value}</td>\n  </tr>`;\n\nconst button = isSafeLink(executionUrl)\n  ? `<div style=\"text-align:center;margin-top:22px;\">\n       <a href=\"${esc(executionUrl)}\" style=\"display:inline-block;background:${C.coral};color:${C.background};font-family:${SANS};font-size:15px;font-weight:600;text-decoration:none;padding:12px 26px;border-radius:12px;\">לפתוח את ההרצה ב-n8n</a>\n     </div>`\n  : '';\n\n// 5. The whole email\nconst html = `\n<div style=\"background:${C.background};margin:0;padding:0;\">\n  <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" bgcolor=\"${C.background}\" style=\"background:${C.background};\">\n    <tr><td align=\"center\" style=\"padding:32px 12px;\">\n      <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:560px;\" dir=\"rtl\">\n        <tr><td dir=\"rtl\" style=\"text-align:right;\">\n          <div style=\"font-family:${MONO};font-size:12px;color:${C.coral};direction:ltr;text-align:left;margin-bottom:16px;\">● error_trigger.fired()</div>\n          <div style=\"font-family:${SANS};font-size:26px;font-weight:600;color:${C.text};margin-bottom:6px;\">הסוכן נתקע</div>\n          <div style=\"font-family:${SANS};font-size:15px;color:${C.muted};margin-bottom:20px;\">אחת ההרצות נכשלה. הנה מה שצריך לדעת כדי לתקן.</div>\n          <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:${C.panel};border:1px solid ${C.coral};border-radius:16px;\">\n            <tr><td style=\"padding:18px 22px;\">\n              <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\">\n                ${row('Workflow', esc(workflowName))}\n                ${row('נכשל בצומת', esc(failedNode), true)}\n                ${row('מתי', esc(when), true)}\n                ${row('מספר הרצה', esc(executionId), true)}\n              </table>\n              <div style=\"font-family:${MONO};font-size:12px;color:${C.muted};margin:14px 0 6px;\">error.message</div>\n              <div style=\"background:${C.background};border:1px dashed ${C.panelBorder};border-radius:10px;padding:12px 14px;font-family:${MONO};font-size:13px;line-height:1.6;color:${C.coral};direction:ltr;text-align:left;word-break:break-word;\">${esc(errorMessage)}</div>\n            </td></tr>\n          </table>\n          ${button}\n          <div style=\"font-family:${SANS};font-size:13px;color:${C.muted};line-height:1.7;margin-top:22px;\">\n            בדיקות ראשונות: Docker ו-n8n רצים? המחשב מחובר לנטפרי (לא לאתרוג)? החיבור ל-Gmail או ל-HireMe לא פג?\n          </div>\n          <div style=\"font-family:${MONO};font-size:11px;color:#4d5785;text-align:center;margin-top:26px;direction:ltr;\">job-agent · error workflow</div>\n        </td></tr>\n      </table>\n    </td></tr>\n  </table>\n</div>`;\n\nreturn [{ json: { html, subject: `⚠️ הסוכן נכשל: ${workflowName}` } }];\n"
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "you@example.com",
+        "subject": "={{ $json.subject }}",
+        "message": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        0
+      ],
+      "id": "e3000000-0000-4000-8000-000000000003",
+      "name": "Send Alert",
+      "webhookId": "fba74915-9dba-44d2-aa4d-9d1a0066cb96",
+      "retryOnFail": true,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "JhDD16jqPZGCZNKi",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Build Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Alert": {
+      "main": [
+        [
+          {
+            "node": "Send Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": []
+}
