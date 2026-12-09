@@ -10,7 +10,7 @@
       "name": "Start",
       "type": "n8n-nodes-base.manualTrigger",
       "position": [
-        -1120,
+        -900,
         -176
       ],
       "typeVersion": 1
@@ -34,7 +34,7 @@
       "name": "CV",
       "type": "n8n-nodes-base.set",
       "position": [
-        -624,
+        -404,
         0
       ],
       "typeVersion": 3.4
@@ -69,7 +69,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.5,
       "position": [
-        -448,
+        -228,
         0
       ],
       "id": "40190b33-79b1-4bea-bf43-b77c12536212",
@@ -93,7 +93,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.5,
       "position": [
-        -944,
+        -724,
         -176
       ],
       "id": "66873343-2002-40cb-bda6-5b256569f0bd",
@@ -109,7 +109,7 @@
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.9,
       "position": [
-        -272,
+        -52,
         0
       ],
       "id": "7e553679-7cb3-4430-afd5-54b8ba1bcc9b",
@@ -127,7 +127,7 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1.2,
       "position": [
-        -320,
+        -100,
         208
       ],
       "id": "fe7b1d62-e987-4952-9cec-77f61c032094",
@@ -146,7 +146,7 @@
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
       "position": [
-        -112,
+        108,
         208
       ],
       "id": "1517393a-d521-42a7-bf61-c1b7c835897a",
@@ -160,7 +160,7 @@
       "type": "n8n-nodes-base.splitOut",
       "typeVersion": 1.1,
       "position": [
-        256,
+        476,
         -80
       ],
       "id": "ca4975cd-048c-46d6-8918-cf23e232ba5a",
@@ -183,7 +183,7 @@
       "type": "n8n-nodes-base.notion",
       "typeVersion": 3,
       "position": [
-        256,
+        476,
         80
       ],
       "id": "5b747f4d-66a7-4287-9bec-e041911344ae",
@@ -218,7 +218,7 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3.3,
       "position": [
-        496,
+        716,
         16
       ],
       "id": "4c6c15fa-f5f4-46fd-b33e-3254382f3bfb",
@@ -252,7 +252,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.4,
       "position": [
-        672,
+        892,
         16
       ],
       "id": "2285acd0-9d87-4fd2-80a4-a5d9fbb04d0e",
@@ -306,7 +306,7 @@
       "type": "n8n-nodes-base.notion",
       "typeVersion": 3,
       "position": [
-        864,
+        1084,
         112
       ],
       "id": "84d184af-d667-4ba3-942b-4eabce47e79d",
@@ -347,7 +347,7 @@
       "type": "n8n-nodes-base.notion",
       "typeVersion": 3,
       "position": [
-        864,
+        1084,
         -80
       ],
       "id": "4c00bb12-e0ee-42a6-a995-a97ac2ac824a",
@@ -369,7 +369,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        256,
+        476,
         256
       ],
       "id": "f1777bcc-c702-41cb-a414-c8cbafc2a11c",
@@ -387,7 +387,7 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.2,
       "position": [
-        464,
+        684,
         256
       ],
       "id": "a12cf6b5-83c8-43f3-b6ae-199a7ac17156",
@@ -409,7 +409,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        32,
+        252,
         80
       ],
       "id": "1f5b6945-e0d2-4b1f-8f3c-826dac42b3e2",
@@ -447,10 +447,10 @@
         "parameters": {
           "mappingMode": "defineBelow",
           "value": {
-            "queries": "={{ [\"full stack developer\", \"backend developer\", \"junior developer\", \"AI developer\"] }}",
-            "max_experience_years": "2",
-            "posted_days": "7",
-            "limit": 10
+            "queries": "={{ $json.queries }}",
+            "posted_days": "={{ String($json.posted_days) }}",
+            "limit": 50,
+            "job_level": "entry"
           },
           "matchingColumns": [],
           "schema": [
@@ -599,7 +599,7 @@
       "type": "@n8n/n8n-nodes-langchain.mcpClient",
       "typeVersion": 1.1,
       "position": [
-        -1584,
+        -1364,
         128
       ],
       "id": "98594cf4-0091-4651-af07-124b92982da8",
@@ -616,12 +616,12 @@
     },
     {
       "parameters": {
-        "jsCode": "// 1. Constants\nconst MAX_JOBS = 20;\nconst EXCLUDED_LEVELS = ['Senior', 'Lead / Team Lead', 'Executive', 'Director'];\nconst EXCLUDED_ROLES = ['team_lead', 'manager', 'exec'];\nconst EXCLUDED_TITLE_WORDS = /senior|lead|principal|manager|architect|head of|director/i;\n\n// 2. Read the search result (HireMe sends it as text, so we turn it back into data)\nconst readResult = (item) => {\n  const raw = item.json.structuredContent?.result ?? item.json.result;\n  try {\n    return typeof raw === 'string' ? JSON.parse(raw) : raw;\n  } catch {\n    return null;\n  }\n};\n\n// 3. Make a \"fingerprint\" for each job, so the same job posted twice is caught\n//    Example: \"Verbit\" and \"Verbit.ai\" become the same company\nconst normalize = (text) => String(text ?? '')\n  .toLowerCase()\n  .replace(/\\.(ai|com|io|co\\.il)\\b/g, '')\n  .replace(/\\b(ltd|inc|בע\"מ)\\b/g, '')\n  .replace(/[^a-z0-9\\u0590-\\u05ff]/g, '');\n\nconst fingerprint = (job) => `${normalize(job.title)}|${normalize(job.company)}`;\n\n// 4. Collect jobs: skip senior jobs and duplicates\nconst seenIds = new Set();\nconst seenFingerprints = new Set();\nconst jobs = [];\n\nfor (const item of $input.all()) {\n  const data = readResult(item);\n  for (const job of data?.jobs ?? []) {\n    if (EXCLUDED_LEVELS.includes(job.job_level)) continue;\n    if (EXCLUDED_ROLES.includes(job.role_level)) continue;\n    if (EXCLUDED_TITLE_WORDS.test(job.title)) continue;\n\n    const key = fingerprint(job);\n    if (seenIds.has(job.job_id) || seenFingerprints.has(key)) continue;\n\n    seenIds.add(job.job_id);\n    seenFingerprints.add(key);\n    jobs.push(job);\n  }\n}\n\n// 5. Keep HireMe's order (jobs found by more searches come first), up to 10\nreturn jobs.slice(0, MAX_JOBS).map(job => ({\n  json: {\n    job_id: job.job_id,\n    title: job.title,\n    company: job.company,\n    location: job.location,\n    job_level: job.job_level,\n    posted_date: job.posted_date,\n    site_url: job.site_url,\n  },\n}));"
+        "jsCode": "// 1. Constants\n// HireMe allows 50 job-detail calls a day. 40 covers a normal week and leaves room for a manual rerun\nconst MAX_JOBS = 40;\nconst EXCLUDED_LEVELS = ['Senior', 'Lead / Team Lead', 'Executive', 'Director'];\nconst EXCLUDED_ROLES = ['team_lead', 'manager', 'exec'];\nconst EXCLUDED_TITLE_WORDS = /senior|lead|principal|manager|architect|head of|director/i;\n// The general searches (\"engineer\", \"intern\") also find jobs outside software\nconst NON_TECH_TITLE_WORDS = /recruit|talent acquisition|accounting|accountant|supply chain|mechanical|electrical|civil engineer|chemical|hardware|pmo|planner|policy|public affairs|legal|marketing|executive assistant|human resources|project control|assessor/i;\n\n// 2. Read the search result (HireMe sends it as text, so we turn it back into data)\nconst readResult = (item) => {\n  const raw = item.json.structuredContent?.result ?? item.json.result;\n  try {\n    return typeof raw === 'string' ? JSON.parse(raw) : raw;\n  } catch {\n    return null;\n  }\n};\n\n// 3. Make a \"fingerprint\" for each job, so the same job posted twice is caught\n//    Example: \"Verbit\" and \"Verbit.ai\" become the same company\nconst normalize = (text) => String(text ?? '')\n  .toLowerCase()\n  .replace(/\\.(ai|com|io|co\\.il)\\b/g, '')\n  .replace(/\\b(ltd|inc|בע\"מ)\\b/g, '')\n  .replace(/[^a-z0-9\\u0590-\\u05ff]/g, '');\n\nconst fingerprint = (job) => `${normalize(job.title)}|${normalize(job.company)}`;\n\n// 4. Collect jobs: skip senior jobs, jobs outside tech, and duplicates\nconst seenIds = new Set();\nconst seenFingerprints = new Set();\nconst jobs = [];\n\nfor (const item of $input.all()) {\n  const data = readResult(item);\n  for (const job of data?.jobs ?? []) {\n    if (EXCLUDED_LEVELS.includes(job.job_level)) continue;\n    if (EXCLUDED_ROLES.includes(job.role_level)) continue;\n    if (EXCLUDED_TITLE_WORDS.test(job.title)) continue;\n    if (NON_TECH_TITLE_WORDS.test(job.title)) continue;\n\n    const key = fingerprint(job);\n    if (seenIds.has(job.job_id) || seenFingerprints.has(key)) continue;\n\n    seenIds.add(job.job_id);\n    seenFingerprints.add(key);\n    jobs.push(job);\n  }\n}\n\n// 5. Keep HireMe's order (jobs found by more searches come first), up to MAX_JOBS\nreturn jobs.slice(0, MAX_JOBS).map(job => ({\n  json: {\n    job_id: job.job_id,\n    title: job.title,\n    company: job.company,\n    location: job.location,\n    job_level: job.job_level,\n    posted_date: job.posted_date,\n    site_url: job.site_url,\n  },\n}));"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -1360,
+        -1140,
         128
       ],
       "id": "27867e6f-f1bb-40ee-b812-2767c4906538",
@@ -664,7 +664,7 @@
       "type": "@n8n/n8n-nodes-langchain.mcpClient",
       "typeVersion": 1.1,
       "position": [
-        -1152,
+        -932,
         128
       ],
       "id": "c787b7cd-5c76-43c3-8347-ec7d226c73ad",
@@ -680,12 +680,12 @@
     },
     {
       "parameters": {
-        "jsCode": "// Build Jobs Text: joins all the job details into one text for Gemini\n\n// 1. Constants\nconst MAX_CHARS_PER_JOB = 2500; // keep each job short, so Gemini gets less text to read\nconst MIN_TEXT_LENGTH = 200;    // less text than this = no real description\n\n// 2. Read one get_job result (it arrives as a JSON string)\nconst readJob = (item) => {\n  const raw = item.json.structuredContent?.result ?? item.json.result;\n  try {\n    const data = typeof raw === 'string' ? JSON.parse(raw) : raw;\n    return data?.job ?? null;\n  } catch {\n    return null;\n  }\n};\n\n// 3. Clean extra blank lines\nconst clean = (text) => String(text ?? '').replace(/\\n{3,}/g, '\\n\\n').trim();\n\n// 4. Build one block per job\nconst blocks = [];\nconst skippedJobs = [];\n\nfor (const item of $input.all()) {\n  const job = readJob(item);\n  if (!job) continue;\n\n  const fullText = [clean(job.description), clean(job.requirements)]\n    .filter(Boolean)\n    .join('\\n\\n');\n\n  if (fullText.length < MIN_TEXT_LENGTH) {\n    skippedJobs.push(`${job.title} - ${job.company_name}`);\n    continue;\n  }\n\n  const skills = (job.skills_required ?? []).join(', ') || 'not listed';\n\n  const header = [\n    `Title: ${job.title}`,\n    `Company: ${job.company_name}`,\n    `Location: ${job.location?.basic?.display_name ?? 'unknown'}`,\n    `Work model: ${job.location?.work_model?.type ?? 'unknown'}`,\n    `Level: ${job.job_level ?? 'unknown'}`,\n    `Skills: ${skills}`,\n    `Link: ${job.site_url}`,\n  ].join('\\n');\n\n  blocks.push(`=== JOB ${blocks.length + 1} ===\\n${header}\\n\\n${fullText.slice(0, MAX_CHARS_PER_JOB)}`);\n}\n\n// 5. Send ONE item forward\nreturn [{\n  json: {\n    jobs_text: blocks.join('\\n\\n'),\n    jobs_count: blocks.length,\n    skipped_jobs: skippedJobs,\n  },\n}];"
+        "jsCode": "// Build Jobs Text: joins all the job details into one text for Gemini\n\n// 1. Constants\nconst MAX_CHARS_PER_JOB = 2500; // keep each job short, so Gemini gets less text to read\nconst MIN_TEXT_LENGTH = 200;    // less text than this = no real description\nconst MIN_JOBS_FOR_REPORT = 5;  // fewer jobs than this is not enough to learn from\n\nconst hiremeErrors = [];\n\n// 2. Read one get_job result (it arrives as a JSON string)\nconst readJob = (item) => {\n  const raw = item.json.structuredContent?.result ?? item.json.result;\n  try {\n    const data = typeof raw === 'string' ? JSON.parse(raw) : raw;\n    if (data?.error) hiremeErrors.push(data.message ?? data.error_code ?? 'unknown error');\n    return data?.job ?? null;\n  } catch {\n    return null;\n  }\n};\n\n// 3. Clean extra blank lines\nconst clean = (text) => String(text ?? '').replace(/\\n{3,}/g, '\\n\\n').trim();\n\n// 4. Build one block per job\nconst blocks = [];\nconst skippedJobs = [];\n\nfor (const item of $input.all()) {\n  const job = readJob(item);\n  if (!job) continue;\n\n  const fullText = [clean(job.description), clean(job.requirements)]\n    .filter(Boolean)\n    .join('\\n\\n');\n\n  if (fullText.length < MIN_TEXT_LENGTH) {\n    skippedJobs.push(`${job.title} - ${job.company_name}`);\n    continue;\n  }\n\n  const skills = (job.skills_required ?? []).join(', ') || 'not listed';\n\n  const header = [\n    `Title: ${job.title}`,\n    `Company: ${job.company_name}`,\n    `Location: ${job.location?.basic?.display_name ?? 'unknown'}`,\n    `Work model: ${job.location?.work_model?.type ?? 'unknown'}`,\n    `Level: ${job.job_level ?? 'unknown'}`,\n    `Skills: ${skills}`,\n    `Link: ${job.site_url}`,\n  ].join('\\n');\n\n  blocks.push(`=== JOB ${blocks.length + 1} ===\\n${header}\\n\\n${fullText.slice(0, MAX_CHARS_PER_JOB)}`);\n}\n\n// 5. Stop here if there are too few jobs, so the error alert is sent instead of an empty report\nif (blocks.length < MIN_JOBS_FOR_REPORT) {\n  const reason = hiremeErrors[0] ? ` HireMe said: ${hiremeErrors[0]}` : '';\n  throw new Error(`Only ${blocks.length} job descriptions arrived, the report needs at least ${MIN_JOBS_FOR_REPORT}.${reason}`);\n}\n\n// 6. Send ONE item forward\nreturn [{\n  json: {\n    jobs_text: blocks.join('\\n\\n'),\n    jobs_count: blocks.length,\n    skipped_jobs: skippedJobs,\n  },\n}];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -944,
+        -724,
         128
       ],
       "id": "21d16003-30bc-4b94-98cc-b4169066c75b",
@@ -895,6 +895,19 @@
       ],
       "parameters": {
         "jsCode": "// Market Radar: turns the search results into a count and a trend per field (junior jobs only)\n// Counts unique job ids, so a job found by two phrasings is counted once.\n// Trend: this week (last 7 days) compared with the week before (days 8-14).\n\n// 1. Constants\nconst WEEK_DAYS = 7;\nconst CALL_CAP = 50;           // HireMe returns at most 50 jobs per call\nconst MIN_JOBS_FOR_TREND = 5;  // fewer jobs than this is too little to call a trend\nconst RISING_RATIO = 1.3;      // this week has at least 30% more jobs than the week before\nconst FALLING_RATIO = 0.7;     // this week has at least 30% fewer jobs than the week before\n\nconst TREND = { RISING: 'rising', FALLING: 'falling', STEADY: 'steady', UNKNOWN: 'unknown' };\n\n// 2. Read the job ids from one HireMe answer (null if the call failed)\nconst readJobIds = (json) => {\n  if (json?.error) return null;\n  const raw = json?.structuredContent?.result ?? json?.result;\n  try {\n    const data = typeof raw === 'string' ? JSON.parse(raw) : raw;\n    if (!Array.isArray(data?.jobs)) return null;\n    return data.jobs.map(job => job.job_id ?? job.id).filter(Boolean);\n  } catch (error) {\n    return null;\n  }\n};\n\n// 3. Collect unique jobs per field and window. Answers come back in the same order as the requests\nconst requests = $('Market Fields').all();\nconst answers = $input.all();\nconst stats = {};\nlet failedCalls = 0;\n\nconst emptyStats = () => ({ week: new Set(), twoWeeks: new Set(), weekCapped: false, twoWeeksCapped: false, failed: 0 });\n\nanswers.forEach((answer, index) => {\n  const request = requests[index]?.json;\n  if (!request) return;\n  const field = (stats[request.field] = stats[request.field] ?? emptyStats());\n  const ids = readJobIds(answer.json);\n  if (!ids) {\n    failedCalls++;\n    field.failed++;\n    return;\n  }\n  const isWeek = request.posted_days === WEEK_DAYS;\n  for (const id of ids) (isWeek ? field.week : field.twoWeeks).add(id);\n  if (ids.length >= CALL_CAP) field[isWeek ? 'weekCapped' : 'twoWeeksCapped'] = true;\n});\n\n// 4. Decide the trend. If a search hit the cap, the numbers are incomplete, so there is no trend\nconst decideTrend = (s, week, previousWeek) => {\n  if (s.weekCapped || s.twoWeeksCapped) return TREND.UNKNOWN;\n  if (Math.max(week, previousWeek) < MIN_JOBS_FOR_TREND) return TREND.STEADY;\n  if (week >= previousWeek * RISING_RATIO) return TREND.RISING;\n  if (week <= previousWeek * FALLING_RATIO) return TREND.FALLING;\n  return TREND.STEADY;\n};\n\nconst fields = Object.entries(stats)\n  .filter(([, s]) => s.failed === 0) // a field with a missing answer would show a wrong number\n  .map(([name, s]) => {\n    const week = s.week.size;\n    const previousWeek = [...s.twoWeeks].filter(id => !s.week.has(id)).length;\n    return { name, week, previous_week: previousWeek, capped: s.weekCapped, trend: decideTrend(s, week, previousWeek) };\n  })\n  .sort((a, b) => b.week - a.week);\n\n// 5. One item forward, so the next node (Search Jobs) runs once\nreturn [{ json: { market_radar: { available: fields.length > 0, failed_calls: failedCalls, fields } } }];\n"
+      }
+    },
+    {
+      "id": "job-queries-0001",
+      "name": "Job Queries",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1584,
+        128
+      ],
+      "parameters": {
+        "jsCode": "// Job Queries: the searches that find this week's junior and student jobs\n// HireMe searches by words and returns up to 20 jobs per phrasing, so one search can't find everything.\n// Measured on real data: these searches find most of the week's tech junior jobs.\n\n// 1. Constants\nconst WEEK_DAYS = 7;\n\n// Specific phrasings for the roles I'm looking for\nconst ROLE_QUERIES = ['junior developer', 'software engineer', 'full stack developer', 'web developer', 'AI developer'];\n\n// Other fields, to catch jobs the role phrasings miss\nconst FIELD_QUERIES = [\n  ['graduate', 'data analyst', 'QA engineer', 'devops engineer', 'automation developer'],\n  ['data engineer', 'machine learning engineer', 'cloud engineer', 'system administrator', 'software developer'],\n];\n\n// General words find the most jobs, but they hit the 20 limit.\n// Searching them for the last 1, 2, 4 and 7 days returns a different 20 each time.\nconst GENERAL_QUERIES = ['junior', 'engineer', 'developer', 'student', 'intern'];\nconst GENERAL_WINDOWS_DAYS = [1, 2, 4, WEEK_DAYS];\n\n// 2. One item per search: the Search Jobs node runs once per item\nconst searches = [\n  { queries: ROLE_QUERIES, posted_days: WEEK_DAYS },\n  ...FIELD_QUERIES.map(queries => ({ queries, posted_days: WEEK_DAYS })),\n  ...GENERAL_WINDOWS_DAYS.map(days => ({ queries: GENERAL_QUERIES, posted_days: days })),\n];\n\nreturn searches.map(search => ({ json: search }));\n"
       }
     }
   ],
@@ -1137,6 +1150,17 @@
       ]
     },
     "Market Radar": {
+      "main": [
+        [
+          {
+            "node": "Job Queries",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Job Queries": {
       "main": [
         [
           {

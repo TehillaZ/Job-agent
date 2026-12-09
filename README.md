@@ -26,9 +26,9 @@ It answers two questions:
 ![The weekly workflow in n8n](docs/screenshots/canvas.png)
 
 0. **Market radar** (Market Fields → Market Search → Market Radar) counts junior (entry-level) jobs in 8 fields (DevOps, Backend, Frontend, Full Stack, Data, AI, QA, Mobile) for this week and the week before, and marks each field as rising, steady or falling.
-1. **Search Jobs** calls `search_jobs_broad` on the HireMe MCP server with four queries (full stack, backend, junior, AI), up to 2 years of experience, posted in the last 7 days.
-2. **Pick Jobs** drops senior, lead and manager roles and removes duplicates. The same job often appears under several queries, sometimes with a slightly different company name, so it matches on job id and on a normalized title + company.
-3. **Get Job Details** calls `get_job` once per job to get the full description.
+1. **Job Queries → Search Jobs** runs 7 searches on HireMe (`search_jobs_broad`), junior (entry-level) jobs only, posted in the last 7 days: the roles I want (junior developer, software engineer, full stack, web developer, AI), other tech fields (data, QA, DevOps, cloud and more), and general words (junior, engineer, developer, student, intern). See "Finding (almost) every junior job" below.
+2. **Pick Jobs** drops senior, lead and manager roles and jobs outside tech (recruiting, accounting, mechanical engineering and so on), keeps student and intern jobs, and removes duplicates. The same job often appears under several queries or is posted twice, sometimes with a slightly different company name, so it matches on job id and on a normalized title + company. It keeps up to 40 jobs.
+3. **Get Job Details** calls `get_job` once per job to get the full description. If fewer than 5 descriptions arrive, Build Jobs Text stops the run on purpose, so I get the error alert instead of a report with nothing behind it.
 4. **Build Jobs Text** keeps only jobs with a real description (less than 200 characters means there is nothing to analyze) and trims each one to 2,500 characters.
 5. **Skill analyzer** (Gemini) extracts the skills of each job, counts them, marks which ones are in my CV, picks the 2–3 most valuable gaps and writes a learning plan and a weekly task.
 6. **Check Links** opens every learning resource Gemini suggested and removes the broken ones.
@@ -63,6 +63,15 @@ When any run of the other two workflows fails, **Error Trigger** starts this wor
 | **HireMe Seeker MCP** ✅ | Official MCP server with OAuth. Israeli jobs, many of them sourced from LinkedIn, with full descriptions. |
 
 I connected with **OAuth** through n8n's MCP Client node, not with a session token. The connection is read-only by design: the workflow only calls `search_jobs_broad` and `get_job`, never tools that save, apply or change settings.
+
+### Finding (almost) every junior job
+
+HireMe is a search tool, not a full database. There is no "give me all jobs": it searches by words, returns up to 20 jobs per phrasing and 50 per call, so a job that matches none of my phrasings is never seen.
+
+- **The problem.** My first version asked for 10 jobs, filtered by years of experience. That filter let senior jobs in, and after dropping them the whole weekly report was built on about 4 jobs.
+- **Measuring the whole market.** To know what "all" means, I searched one week with 40 phrasings, and split the general words by days (last 1, 2, 4 and 7 days) to get past the 20 limit. New jobs stopped showing up at about 70 junior and student jobs, about 37 of them unique tech jobs. My old search found about half of those.
+- **The fix.** 7 searches that, on the same week, found all 37 unique tech jobs. They are kept in one Code node (Job Queries), so changing the searches doesn't touch the HireMe node.
+- **A daily limit I hit while testing.** HireMe allows 50 `get_job` calls a day. My test runs used them all, and the next run gave Gemini 0 jobs: it still wrote a confident, generic learning plan. Now the report is capped at 40 jobs, and a run with fewer than 5 descriptions stops and sends the error alert instead.
 
 ### Market radar: which field is hiring juniors
 
@@ -199,6 +208,7 @@ Publish all three workflows. The form is then at `http://localhost:5678/form/job
 ## Known limits and next steps
 
 - Many HireMe jobs have no description, so only part of each week's jobs are analyzed.
+- The searches were tuned on one week of data. If a week has more than 40 tech junior jobs, the rest are not analyzed (HireMe's daily limit).
 - The agent runs only while my computer and Docker are on. A small cloud server would make it independent.
 - LinkedIn job alerts could be added as a separate "jobs to look at" list in the email (titles and links only, no scraping).
 - Gmail's OAuth app is in testing mode, so the connection has to be renewed every 7 days.
