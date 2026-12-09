@@ -4,7 +4,7 @@ An n8n agent that scans the Israeli junior tech job market every week, compares 
 
 It answers two questions:
 
-1. **What should I learn this week?** A weekly report with the top skills in demand, the gaps in my CV, a learning plan and one concrete task. The plan is synced to a Notion learning board.
+1. **What should I learn this week?** A weekly report with the top skills in demand, a market radar showing which fields are hiring juniors, the gaps in my CV, a learning plan and one concrete task. The plan is synced to a Notion learning board.
 2. **Should I apply to this job?** A form where I paste one job posting and get a match score, my strengths, what's missing and a CV tip in about 20 seconds.
 
 > Built with n8n (self-hosted in Docker), Google Gemini, the HireMe Seeker MCP server, Notion and Gmail.
@@ -25,6 +25,7 @@ It answers two questions:
 
 ![The weekly workflow in n8n](docs/screenshots/canvas.png)
 
+0. **Market radar** (Market Fields → Market Search → Market Radar) counts junior (entry-level) jobs in 8 fields (DevOps, Backend, Frontend, Full Stack, Data, AI, QA, Mobile) for this week and the week before, and marks each field as rising, steady or falling.
 1. **Search Jobs** calls `search_jobs_broad` on the HireMe MCP server with four queries (full stack, backend, junior, AI), up to 2 years of experience, posted in the last 7 days.
 2. **Pick Jobs** drops senior, lead and manager roles and removes duplicates. The same job often appears under several queries, sometimes with a slightly different company name, so it matches on job id and on a normalized title + company.
 3. **Get Job Details** calls `get_job` once per job to get the full description.
@@ -62,6 +63,19 @@ When any run of the other two workflows fails, **Error Trigger** starts this wor
 | **HireMe Seeker MCP** ✅ | Official MCP server with OAuth. Israeli jobs, many of them sourced from LinkedIn, with full descriptions. |
 
 I connected with **OAuth** through n8n's MCP Client node, not with a session token. The connection is read-only by design: the workflow only calls `search_jobs_broad` and `get_job`, never tools that save, apply or change settings.
+
+### Market radar: which field is hiring juniors
+
+The weekly report tells me which skills I'm missing, but not which of them the market needs most. The market radar adds that context.
+
+- **Measure the market I apply to.** Yearly surveys (Stack Overflow, GitHub Octoverse) are global and slow. HireMe is the market I'm actually applying to, so the agent measures it itself.
+- **Only the jobs I can apply to.** The radar counts junior (entry-level) jobs only. I tried counting every level too, but a field full of senior jobs looked like a great market for me when it wasn't: one week Data had 63 jobs, but only 5 were junior.
+- **Working around the search limits.** HireMe is a search tool, not a full database: it returns up to 20 jobs per phrasing. My first version searched one phrasing per field and saw only a few jobs. Now every field is searched with 5 phrasings (DevOps: devops, SRE, platform, cloud, infrastructure), and jobs are counted by unique id, so a job found twice is counted once. Full Stack went from 2 junior jobs a week to 17.
+- **Week over week, no history to store.** Each run compares the last 7 days with the 7 days before them (a 14-day search minus this week), so there is a trend from the first run, without a database.
+- **A bug I caught: comparing to the month.** My first trend compared this week with the average week of the last 30 days, and every field came out "rising". The 30-day searches hit HireMe's 50-job limit and the weekly ones didn't, so the month looked smaller than it was. Two short windows don't have that problem.
+- **No trend from incomplete numbers.** If a search hits the limit, that field shows "no comparison" instead of a trend, and its count is shown as "at least". A field is "rising" only with at least 30% more jobs than the week before, and only when there are at least 5 jobs.
+- **It changes the order of what I learn.** Every gap gets the field it belongs to (Kubernetes → DevOps), and gaps in busier fields come first. The mapping is plain code, not AI, so every decision can be explained.
+- **It can't break the report.** If HireMe doesn't answer, the market section is left out and the email is still sent.
 
 ### Treating outside text as data, not instructions
 

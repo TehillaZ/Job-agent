@@ -364,7 +364,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Build Email: weekly learning report in the \"night radar\" design\n// Email clients (Gmail) ignore <style> and animations, so every style is inline and the layout uses tables\n\n// 1. Get the checked data from the Check Links node\nconst data = $('Check Links').first().json.output;\n\n// 2. Constants\nconst today = $now.toFormat('dd.MM.yyyy');\nconst NOTION_BOARD_URL = 'https://app.notion.com/p/YOUR_NOTION_BOARD_PAGE_ID';\nconst TOP_SKILLS_COUNT = 3;\nconst BAR_MAX_WIDTH = 100; // percent\n\nconst C = {\n  background: '#070b1f',\n  panel: '#0d1430',\n  panelBorder: '#222b55',\n  text: '#e8ecff',\n  soft: '#cfd6ff',\n  muted: '#8590c0',\n  mint: '#5ef2c2',\n  coral: '#ff7a6b',\n  barTrack: '#1a2247',\n};\n\nconst SANS = \"'IBM Plex Sans Hebrew', Arial, sans-serif\";\nconst MONO = \"'IBM Plex Mono', Consolas, Menlo, 'Courier New', monospace\";\n\n// 3. Helpers\n// esc: makes text safe to put inside HTML\nconst esc = (text) => String(text ?? '')\n  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')\n  .replace(/\"/g, '&quot;').replace(/'/g, '&#39;');\n\nconst pad2 = (n) => String(n).padStart(2, '0');\n\n// How many jobs were scanned this week (only on the HireMe path)\nlet jobsCount = null;\ntry {\n  jobsCount = $('Build Jobs Text').first().json.jobs_count;\n} catch (error) {\n  jobsCount = null; // manual test path - no Build Jobs Text node ran\n}\n\nconst command = (text) => `\n  <div style=\"font-family:${MONO};font-size:12px;color:${C.mint};direction:ltr;text-align:right;\">&gt; ${text}</div>`;\n\nconst panelStart = `\n  <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:${C.panel};border:1px solid ${C.panelBorder};border-radius:16px;margin-bottom:16px;\">\n    <tr><td style=\"padding:20px 22px;\">`;\nconst panelEnd = `</td></tr></table>`;\n\nconst sectionTitle = (text) => `\n  <div style=\"font-family:${SANS};font-size:19px;font-weight:600;color:${C.text};margin:4px 0 14px;\">${text}</div>`;\n\n// 4. Hot skills: top 3 by frequency, with a bar for each\nconst topSkills = [...data.market_skills]\n  .sort((a, b) => b.frequency - a.frequency)\n  .slice(0, TOP_SKILLS_COUNT);\nconst maxFrequency = Math.max(1, ...topSkills.map(s => s.frequency));\n\nconst hotSkillsRows = topSkills.map((s, i) => {\n  const barWidth = Math.round((s.frequency / maxFrequency) * BAR_MAX_WIDTH);\n  const statusColor = s.in_cv ? C.mint : C.coral;\n  const statusText = s.in_cv ? 'יש לך' : 'חסר';\n  return `\n    <tr>\n      <td style=\"padding:10px 0;border-bottom:1px solid ${C.panelBorder};\">\n        <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\">\n          <tr>\n            <td style=\"font-family:${MONO};font-size:12px;color:${C.muted};width:28px;\">${pad2(i + 1)}</td>\n            <td style=\"font-family:${MONO};font-size:16px;color:${C.text};direction:ltr;text-align:right;\">${esc(s.skill)}</td>\n            <td style=\"width:70px;text-align:left;\">\n              <span style=\"font-family:${SANS};font-size:12px;color:${statusColor};border:1px solid ${statusColor};border-radius:999px;padding:2px 10px;\">${statusText}</span>\n            </td>\n          </tr>\n          <tr>\n            <td></td>\n            <td colspan=\"2\" style=\"padding-top:8px;\">\n              <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\">\n                <tr>\n                  <td style=\"background:${C.barTrack};border-radius:999px;height:6px;line-height:6px;font-size:0;\">\n                    <div style=\"background:${C.mint};width:${barWidth}%;height:6px;border-radius:999px;font-size:0;line-height:6px;\">&nbsp;</div>\n                  </td>\n                  <td style=\"width:76px;font-family:${SANS};font-size:12px;color:${C.muted};text-align:left;padding-right:10px;\">${s.frequency === 1 ? 'משרה 1' : `${s.frequency} משרות`}</td>\n                </tr>\n              </table>\n            </td>\n          </tr>\n        </table>\n      </td>\n    </tr>`;\n}).join('');\n\nconst hotSkillsHtml = `\n  ${panelStart}\n    ${command('market.top_skills()')}\n    ${sectionTitle('המיומנויות החמות השבוע')}\n    <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\">${hotSkillsRows}</table>\n  ${panelEnd}`;\n\n// 5. Resources list - shown only if there is at least one working link\nconst resourcesHtml = (resources) => {\n  if (!resources || !resources.length) return '';\n  const links = resources.map(r => `\n    <div style=\"margin:6px 0;\">\n      <a href=\"${esc(r.url)}\" style=\"font-family:${SANS};font-size:14px;color:${C.mint};text-decoration:none;\">↗ ${esc(r.name)}</a>\n    </div>`).join('');\n  return `\n    <div style=\"font-family:${MONO};font-size:12px;color:${C.muted};margin:16px 0 4px;\">resources</div>\n    ${links}`;\n};\n\n// 6. Learning gaps: one panel per skill\nconst gapsHtml = data.top_gaps.map((g, index) => `\n  ${panelStart}\n    ${command(`gap[${index}].plan()`)}\n    <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:6px 0 12px;\">\n      <tr>\n        <td style=\"font-family:${MONO};font-size:22px;font-weight:600;color:${C.text};direction:ltr;text-align:right;\">${esc(g.skill)}</td>\n        <td style=\"text-align:left;\">\n          <span style=\"font-family:${SANS};font-size:12px;color:${C.mint};border:1px solid ${C.mint};border-radius:999px;padding:3px 10px;\">${esc(g.estimated_hours)} שעות</span>\n        </td>\n      </tr>\n    </table>\n    <div style=\"font-family:${SANS};font-size:15px;line-height:1.75;color:${C.soft};margin-bottom:8px;\">\n      <span style=\"color:${C.muted};\">למה:</span> ${esc(g.why)}\n    </div>\n    <div style=\"font-family:${SANS};font-size:15px;line-height:1.75;color:${C.soft};margin-bottom:14px;\">\n      <span style=\"color:${C.muted};\">נשען על:</span> ${esc(g.builds_on)}\n    </div>\n    <div style=\"font-family:${MONO};font-size:12px;color:${C.muted};margin-bottom:6px;\">syllabus</div>\n    <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\">\n    ${(g.syllabus || []).map((topic, i) => `\n      <tr>\n        <td style=\"width:30px;vertical-align:top;font-family:${MONO};font-size:13px;color:${C.mint};padding:4px 0;\">${pad2(i + 1)}</td>\n        <td style=\"font-family:${SANS};font-size:15px;line-height:1.7;color:${C.text};padding:4px 0;\">${esc(topic)}</td>\n      </tr>`).join('')}\n    </table>\n    <div style=\"background:${C.background};border:1px dashed ${C.panelBorder};border-radius:12px;padding:12px 14px;margin-top:14px;\">\n      <div style=\"font-family:${MONO};font-size:12px;color:${C.muted};margin-bottom:4px;\">mini_project</div>\n      <div style=\"font-family:${SANS};font-size:15px;line-height:1.7;color:${C.text};\">${esc(g.mini_project)}</div>\n    </div>\n    ${resourcesHtml(g.resources)}\n  ${panelEnd}`).join('');\n\n// 7. Weekly task - the highlighted panel\nconst task = data.weekly_task;\nconst taskHtml = `\n  <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:${C.panel};border:2px solid ${C.mint};border-radius:16px;margin-bottom:16px;\">\n    <tr><td style=\"padding:22px;\">\n      ${command('weekly_task.start()')}\n      <div style=\"font-family:${SANS};font-size:21px;font-weight:600;color:${C.text};margin:6px 0 4px;\">${esc(task.title)}</div>\n      <div style=\"font-family:${SANS};font-size:13px;color:${C.mint};margin-bottom:14px;\">${esc(task.estimated_hours)} שעות השבוע</div>\n      ${(task.steps || []).map((step, i) => `\n        <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:8px 0;\">\n          <tr>\n            <td style=\"width:34px;vertical-align:top;\">\n              <div style=\"width:26px;height:26px;line-height:26px;border-radius:50%;background:${C.mint};color:${C.background};font-family:${MONO};font-size:13px;font-weight:600;text-align:center;\">${i + 1}</div>\n            </td>\n            <td style=\"font-family:${SANS};font-size:15px;line-height:1.7;color:${C.soft};\">${esc(step)}</td>\n          </tr>\n        </table>`).join('')}\n    </td></tr>\n  </table>`;\n\n// 8. Notion button\nconst notionButton = `\n  <div style=\"text-align:center;margin:28px 0 10px;\">\n    <a href=\"${NOTION_BOARD_URL}\" style=\"display:inline-block;background:${C.mint};color:${C.background};font-family:${SANS};font-size:16px;font-weight:600;text-decoration:none;padding:14px 30px;border-radius:12px;\">פתיחת לוח הלמידה ב-Notion</a>\n  </div>`;\n\n// 9. Header\nconst scannedText = jobsCount\n  ? `נסרקו ${jobsCount} משרות עם תיאור מלא`\n  : 'ריצת בדיקה ידנית';\n\nconst headerHtml = `\n  <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" dir=\"ltr\" style=\"margin-bottom:22px;\">\n    <tr>\n      <td style=\"font-family:${MONO};font-size:12px;color:${C.muted};text-align:left;\">\n        <span style=\"color:${C.mint};\">●</span> weekly_report.run()\n      </td>\n      <td style=\"font-family:${MONO};font-size:12px;color:${C.muted};text-align:right;width:90px;\">${today}</td>\n    </tr>\n  </table>\n  <div style=\"font-family:${SANS};font-size:30px;font-weight:600;color:${C.text};line-height:1.2;\">דו\"ח למידה שבועי</div>\n  <div style=\"font-family:${SANS};font-size:15px;color:${C.muted};margin:6px 0 24px;\">${scannedText} · ${data.top_gaps.length} פערים לסגור</div>`;\n\n// 10. Put the whole email together\nconst html = `\n<div style=\"background:${C.background};padding:0;margin:0;\">\n  <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" bgcolor=\"${C.background}\" style=\"background:${C.background};\">\n    <tr><td align=\"center\" style=\"padding:32px 12px;\">\n      <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:620px;\" dir=\"rtl\">\n        <tr><td dir=\"rtl\" style=\"text-align:right;\">\n          ${headerHtml}\n          ${hotSkillsHtml}\n          ${taskHtml}\n          <div style=\"font-family:${SANS};font-size:19px;font-weight:600;color:${C.text};margin:26px 0 14px;\">מה כדאי ללמוד</div>\n          ${gapsHtml}\n          ${notionButton}\n          <div style=\"font-family:${MONO};font-size:11px;color:#4d5785;text-align:center;margin-top:26px;direction:ltr;\">job-agent · n8n + gemini + notion</div>\n        </td></tr>\n      </table>\n    </td></tr>\n  </table>\n</div>`;\n\nreturn [{ json: { html, subject: `📡 דו\"ח למידה שבועי · ${today}` } }];\n"
+        "jsCode": "// Build Email: weekly learning report in the \"night radar\" design\n// Email clients (Gmail) ignore <style> and animations, so every style is inline and the layout uses tables\n\n// 1. Get the checked data from the Check Links node\nconst data = $('Check Links').first().json.output;\n\n// 2. Constants\nconst today = $now.toFormat('dd.MM.yyyy');\nconst NOTION_BOARD_URL = 'https://app.notion.com/p/YOUR_NOTION_BOARD_PAGE_ID';\nconst TOP_SKILLS_COUNT = 3;\nconst BAR_MAX_WIDTH = 100; // percent\n\nconst C = {\n  background: '#070b1f',\n  panel: '#0d1430',\n  panelBorder: '#222b55',\n  text: '#e8ecff',\n  soft: '#cfd6ff',\n  muted: '#8590c0',\n  mint: '#5ef2c2',\n  coral: '#ff7a6b',\n  barTrack: '#1a2247',\n};\n\nconst SANS = \"'IBM Plex Sans Hebrew', Arial, sans-serif\";\nconst MONO = \"'IBM Plex Mono', Consolas, Menlo, 'Courier New', monospace\";\n\n// 3. Helpers\n// esc: makes text safe to put inside HTML\nconst esc = (text) => String(text ?? '')\n  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')\n  .replace(/\"/g, '&quot;').replace(/'/g, '&#39;');\n\nconst pad2 = (n) => String(n).padStart(2, '0');\n\n// How many jobs were scanned this week (only on the HireMe path)\nlet jobsCount = null;\ntry {\n  jobsCount = $('Build Jobs Text').first().json.jobs_count;\n} catch (error) {\n  jobsCount = null; // manual test path - no Build Jobs Text node ran\n}\n\n// Market radar: how many junior jobs each field has (only on the HireMe path)\nlet radar = null;\ntry {\n  radar = $('Market Radar').first().json.market_radar;\n} catch (error) {\n  radar = null; // manual test path - no Market Radar node ran\n}\nconst radarFields = radar?.available ? radar.fields.filter(f => f.week > 0) : [];\n\n// Which field each skill belongs to. A skill can belong to more than one field\nconst SKILL_FIELDS = [\n  { pattern: /docker|kubernetes|\\bk8s\\b|terraform|ansible|jenkins|ci\\/cd|github actions|helm|linux|\\baws\\b|azure|\\bgcp\\b|cloud|devops/i, fields: ['DevOps'] },\n  { pattern: /node\\.?js|nestjs|express|\\.net|\\bc#|\\bjava\\b|spring|\\bgo\\b|golang|\\brest\\b|graphql|microservices/i, fields: ['Backend', 'Full Stack'] },\n  { pattern: /react(?! native)|angular|\\bvue|next\\.?js|\\bcss\\b|\\bhtml\\b/i, fields: ['Frontend', 'Full Stack'] },\n  { pattern: /typescript|javascript/i, fields: ['Frontend', 'Backend', 'Full Stack'] },\n  { pattern: /python/i, fields: ['Backend', 'Data', 'AI'] },\n  { pattern: /\\bsql\\b|postgres|mongo/i, fields: ['Backend', 'Data'] },\n  { pattern: /spark|databricks|airflow|kafka|\\betl\\b|snowflake|bigquery|pandas/i, fields: ['Data'] },\n  { pattern: /pytorch|tensorflow|\\bllm|\\brag\\b|langchain|machine learning|\\bml\\b|\\bnlp\\b|openai|gemini|\\bai\\b/i, fields: ['AI'] },\n  { pattern: /selenium|playwright|cypress|\\bqa\\b|test automation/i, fields: ['QA'] },\n  { pattern: /react native|flutter|swift|kotlin|android|\\bios\\b/i, fields: ['Mobile'] },\n];\n\n// The busiest field (most jobs this week) that this skill belongs to\nconst marketFieldFor = (skill) => {\n  const names = new Set(SKILL_FIELDS.filter(m => m.pattern.test(skill)).flatMap(m => m.fields));\n  return radarFields.filter(f => names.has(f.name)).sort((a, b) => b.week - a.week)[0] ?? null;\n};\n\nconst TREND_LOOK = {\n  rising: { arrow: '▲', text: 'עולה', color: C.mint },\n  falling: { arrow: '▼', text: 'יורד', color: C.coral },\n  steady: { arrow: '—', text: 'יציב', color: C.muted },\n  unknown: { arrow: '·', text: 'אין השוואה', color: C.muted },\n};\n// When a search hit HireMe's limit, the real number is higher, so it is shown as \"at least\"\nconst weekCount = (field) => field.capped ? `לפחות ${field.week}` : `${field.week}`;\n\nconst command = (text) => `\n  <div style=\"font-family:${MONO};font-size:12px;color:${C.mint};direction:ltr;text-align:right;\">&gt; ${text}</div>`;\n\nconst panelStart = `\n  <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:${C.panel};border:1px solid ${C.panelBorder};border-radius:16px;margin-bottom:16px;\">\n    <tr><td style=\"padding:20px 22px;\">`;\nconst panelEnd = `</td></tr></table>`;\n\nconst sectionTitle = (text) => `\n  <div style=\"font-family:${SANS};font-size:19px;font-weight:600;color:${C.text};margin:4px 0 14px;\">${text}</div>`;\n\n// 4. Hot skills: top 3 by frequency, with a bar for each\nconst topSkills = [...data.market_skills]\n  .sort((a, b) => b.frequency - a.frequency)\n  .slice(0, TOP_SKILLS_COUNT);\nconst maxFrequency = Math.max(1, ...topSkills.map(s => s.frequency));\n\nconst hotSkillsRows = topSkills.map((s, i) => {\n  const barWidth = Math.round((s.frequency / maxFrequency) * BAR_MAX_WIDTH);\n  const statusColor = s.in_cv ? C.mint : C.coral;\n  const statusText = s.in_cv ? 'יש לך' : 'חסר';\n  return `\n    <tr>\n      <td style=\"padding:10px 0;border-bottom:1px solid ${C.panelBorder};\">\n        <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\">\n          <tr>\n            <td style=\"font-family:${MONO};font-size:12px;color:${C.muted};width:28px;\">${pad2(i + 1)}</td>\n            <td style=\"font-family:${MONO};font-size:16px;color:${C.text};direction:ltr;text-align:right;\">${esc(s.skill)}</td>\n            <td style=\"width:70px;text-align:left;\">\n              <span style=\"font-family:${SANS};font-size:12px;color:${statusColor};border:1px solid ${statusColor};border-radius:999px;padding:2px 10px;\">${statusText}</span>\n            </td>\n          </tr>\n          <tr>\n            <td></td>\n            <td colspan=\"2\" style=\"padding-top:8px;\">\n              <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\">\n                <tr>\n                  <td style=\"background:${C.barTrack};border-radius:999px;height:6px;line-height:6px;font-size:0;\">\n                    <div style=\"background:${C.mint};width:${barWidth}%;height:6px;border-radius:999px;font-size:0;line-height:6px;\">&nbsp;</div>\n                  </td>\n                  <td style=\"width:76px;font-family:${SANS};font-size:12px;color:${C.muted};text-align:left;padding-right:10px;\">${s.frequency === 1 ? 'משרה 1' : `${s.frequency} משרות`}</td>\n                </tr>\n              </table>\n            </td>\n          </tr>\n        </table>\n      </td>\n    </tr>`;\n}).join('');\n\nconst hotSkillsHtml = `\n  ${panelStart}\n    ${command('market.top_skills()')}\n    ${sectionTitle('המיומנויות החמות השבוע')}\n    <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\">${hotSkillsRows}</table>\n  ${panelEnd}`;\n\n// 4b. Market radar: junior jobs per field in the last 30 days, and this week's trend\nconst maxWeek = Math.max(1, ...radarFields.map(f => f.week));\nconst radarRows = radarFields.map(f => {\n  const look = TREND_LOOK[f.trend];\n  const barWidth = Math.max(4, Math.round((f.week / maxWeek) * BAR_MAX_WIDTH));\n  return `\n    <tr>\n      <td style=\"padding:9px 0;border-bottom:1px solid ${C.panelBorder};\">\n        <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\">\n          <tr>\n            <td style=\"font-family:${MONO};font-size:15px;color:${C.text};direction:ltr;text-align:right;\">${esc(f.name)}</td>\n            <td style=\"width:150px;text-align:left;font-family:${SANS};font-size:12px;color:${look.color};white-space:nowrap;\">${look.arrow} ${look.text}${f.trend === 'unknown' ? '' : ` · שבוע שעבר ${f.previous_week}`}</td>\n          </tr>\n          <tr>\n            <td colspan=\"2\" style=\"padding-top:7px;\">\n              <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\">\n                <tr>\n                  <td style=\"background:${C.barTrack};border-radius:999px;height:6px;line-height:6px;font-size:0;\">\n                    <div style=\"background:${C.mint};width:${barWidth}%;height:6px;border-radius:999px;font-size:0;line-height:6px;\">&nbsp;</div>\n                  </td>\n                  <td style=\"width:110px;font-family:${SANS};font-size:12px;color:${C.muted};text-align:left;padding-right:10px;white-space:nowrap;\">${weekCount(f)} משרות השבוע</td>\n                </tr>\n              </table>\n            </td>\n          </tr>\n        </table>\n      </td>\n    </tr>`;\n}).join('');\n\nconst marketHtml = radarFields.length ? `\n  ${panelStart}\n    ${command('market.radar()')}\n    ${sectionTitle('איפה המשרות לג׳וניורים')}\n    <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\">${radarRows}</table>\n    <div style=\"font-family:${SANS};font-size:12px;line-height:1.6;color:${C.muted};margin-top:12px;\">\n      משרות ג׳וניור (Entry Level) ב-HireMe מ-7 הימים האחרונים, בלי כפילויות. המגמה משווה לשבוע שלפני: \"עולה\" = לפחות 30% יותר.\n    </div>\n  ${panelEnd}` : '';\n\n// 5. Resources list - shown only if there is at least one working link\nconst resourcesHtml = (resources) => {\n  if (!resources || !resources.length) return '';\n  const links = resources.map(r => `\n    <div style=\"margin:6px 0;\">\n      <a href=\"${esc(r.url)}\" style=\"font-family:${SANS};font-size:14px;color:${C.mint};text-decoration:none;\">↗ ${esc(r.name)}</a>\n    </div>`).join('');\n  return `\n    <div style=\"font-family:${MONO};font-size:12px;color:${C.muted};margin:16px 0 4px;\">resources</div>\n    ${links}`;\n};\n\n// 6. Learning gaps: one panel per skill\n// Gaps in a field with more junior jobs come first. Gaps with no known field keep Gemini's order, at the end\nconst gaps = data.top_gaps\n  .map((g, order) => ({ ...g, field: marketFieldFor(g.skill), order }))\n  .sort((a, b) => (b.field?.week ?? -1) - (a.field?.week ?? -1) || a.order - b.order);\n\nconst fieldChip = (field) => field ? `\n    <div style=\"margin:-4px 0 14px;\">\n      <span style=\"font-family:${SANS};font-size:12px;color:${TREND_LOOK[field.trend].color};border:1px solid ${C.panelBorder};border-radius:999px;padding:3px 10px;\">\n        תחום <span style=\"font-family:${MONO};\">${esc(field.name)}</span>&rlm;: ${weekCount(field)} משרות ג׳וניור השבוע · ${TREND_LOOK[field.trend].text} ${TREND_LOOK[field.trend].arrow}\n      </span>\n    </div>` : '';\n\nconst gapsHtml = gaps.map((g, index) => `\n  ${panelStart}\n    ${command(`gap[${index}].plan()`)}\n    <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:6px 0 12px;\">\n      <tr>\n        <td style=\"font-family:${MONO};font-size:22px;font-weight:600;color:${C.text};direction:ltr;text-align:right;\">${esc(g.skill)}</td>\n        <td style=\"text-align:left;\">\n          <span style=\"font-family:${SANS};font-size:12px;color:${C.mint};border:1px solid ${C.mint};border-radius:999px;padding:3px 10px;\">${esc(g.estimated_hours)} שעות</span>\n        </td>\n      </tr>\n    </table>\n    ${fieldChip(g.field)}\n    <div style=\"font-family:${SANS};font-size:15px;line-height:1.75;color:${C.soft};margin-bottom:8px;\">\n      <span style=\"color:${C.muted};\">למה:</span> ${esc(g.why)}\n    </div>\n    <div style=\"font-family:${SANS};font-size:15px;line-height:1.75;color:${C.soft};margin-bottom:14px;\">\n      <span style=\"color:${C.muted};\">נשען על:</span> ${esc(g.builds_on)}\n    </div>\n    <div style=\"font-family:${MONO};font-size:12px;color:${C.muted};margin-bottom:6px;\">syllabus</div>\n    <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\">\n    ${(g.syllabus || []).map((topic, i) => `\n      <tr>\n        <td style=\"width:30px;vertical-align:top;font-family:${MONO};font-size:13px;color:${C.mint};padding:4px 0;\">${pad2(i + 1)}</td>\n        <td style=\"font-family:${SANS};font-size:15px;line-height:1.7;color:${C.text};padding:4px 0;\">${esc(topic)}</td>\n      </tr>`).join('')}\n    </table>\n    <div style=\"background:${C.background};border:1px dashed ${C.panelBorder};border-radius:12px;padding:12px 14px;margin-top:14px;\">\n      <div style=\"font-family:${MONO};font-size:12px;color:${C.muted};margin-bottom:4px;\">mini_project</div>\n      <div style=\"font-family:${SANS};font-size:15px;line-height:1.7;color:${C.text};\">${esc(g.mini_project)}</div>\n    </div>\n    ${resourcesHtml(g.resources)}\n  ${panelEnd}`).join('');\n\n// 7. Weekly task - the highlighted panel\nconst task = data.weekly_task;\nconst taskHtml = `\n  <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:${C.panel};border:2px solid ${C.mint};border-radius:16px;margin-bottom:16px;\">\n    <tr><td style=\"padding:22px;\">\n      ${command('weekly_task.start()')}\n      <div style=\"font-family:${SANS};font-size:21px;font-weight:600;color:${C.text};margin:6px 0 4px;\">${esc(task.title)}</div>\n      <div style=\"font-family:${SANS};font-size:13px;color:${C.mint};margin-bottom:14px;\">${esc(task.estimated_hours)} שעות השבוע</div>\n      ${(task.steps || []).map((step, i) => `\n        <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:8px 0;\">\n          <tr>\n            <td style=\"width:34px;vertical-align:top;\">\n              <div style=\"width:26px;height:26px;line-height:26px;border-radius:50%;background:${C.mint};color:${C.background};font-family:${MONO};font-size:13px;font-weight:600;text-align:center;\">${i + 1}</div>\n            </td>\n            <td style=\"font-family:${SANS};font-size:15px;line-height:1.7;color:${C.soft};\">${esc(step)}</td>\n          </tr>\n        </table>`).join('')}\n    </td></tr>\n  </table>`;\n\n// 8. Notion button\nconst notionButton = `\n  <div style=\"text-align:center;margin:28px 0 10px;\">\n    <a href=\"${NOTION_BOARD_URL}\" style=\"display:inline-block;background:${C.mint};color:${C.background};font-family:${SANS};font-size:16px;font-weight:600;text-decoration:none;padding:14px 30px;border-radius:12px;\">פתיחת לוח הלמידה ב-Notion</a>\n  </div>`;\n\n// 9. Header\nconst scannedText = jobsCount\n  ? `נסרקו ${jobsCount} משרות עם תיאור מלא`\n  : 'ריצת בדיקה ידנית';\n\nconst headerHtml = `\n  <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" dir=\"ltr\" style=\"margin-bottom:22px;\">\n    <tr>\n      <td style=\"font-family:${MONO};font-size:12px;color:${C.muted};text-align:left;\">\n        <span style=\"color:${C.mint};\">●</span> weekly_report.run()\n      </td>\n      <td style=\"font-family:${MONO};font-size:12px;color:${C.muted};text-align:right;width:90px;\">${today}</td>\n    </tr>\n  </table>\n  <div style=\"font-family:${SANS};font-size:30px;font-weight:600;color:${C.text};line-height:1.2;\">דו\"ח למידה שבועי</div>\n  <div style=\"font-family:${SANS};font-size:15px;color:${C.muted};margin:6px 0 24px;\">${scannedText} · ${data.top_gaps.length} פערים לסגור</div>`;\n\n// 10. Put the whole email together\nconst html = `\n<div style=\"background:${C.background};padding:0;margin:0;\">\n  <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" bgcolor=\"${C.background}\" style=\"background:${C.background};\">\n    <tr><td align=\"center\" style=\"padding:32px 12px;\">\n      <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:620px;\" dir=\"rtl\">\n        <tr><td dir=\"rtl\" style=\"text-align:right;\">\n          ${headerHtml}\n          ${hotSkillsHtml}\n          ${marketHtml}\n          ${taskHtml}\n          <div style=\"font-family:${SANS};font-size:19px;font-weight:600;color:${C.text};margin:26px 0 14px;\">מה כדאי ללמוד</div>\n          ${gapsHtml}\n          ${notionButton}\n          <div style=\"font-family:${MONO};font-size:11px;color:#4d5785;text-align:center;margin-top:26px;direction:ltr;\">job-agent · n8n + gemini + notion</div>\n        </td></tr>\n      </table>\n    </td></tr>\n  </table>\n</div>`;\n\nreturn [{ json: { html, subject: `📡 דו\"ח למידה שבועי · ${today}` } }];\n"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -429,7 +429,7 @@
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.4,
       "position": [
-        -1792,
+        -2452,
         128
       ],
       "id": "6f002273-a692-4f70-9f8f-e146f6f15bf1",
@@ -690,6 +690,212 @@
       ],
       "id": "21d16003-30bc-4b94-98cc-b4169066c75b",
       "name": "Build Jobs Text"
+    },
+    {
+      "id": "a7000000-0000-4000-8000-000000000001",
+      "name": "Market Fields",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2232,
+        128
+      ],
+      "parameters": {
+        "jsCode": "// Market Fields: which fields the market radar measures, and how\n// Only junior jobs (HireMe's \"entry\" level), because those are the jobs I can apply to.\n// HireMe returns up to 20 jobs per phrasing, so every field is searched with 5 phrasings to see more of it.\n\nconst FIELDS = [\n  { name: 'DevOps', queries: ['devops engineer', 'site reliability engineer', 'platform engineer', 'cloud engineer', 'infrastructure engineer'] },\n  { name: 'Backend', queries: ['backend developer', 'backend engineer', 'server side developer', 'node.js developer', 'java developer'] },\n  { name: 'Frontend', queries: ['frontend developer', 'frontend engineer', 'react developer', 'angular developer', 'UI developer'] },\n  { name: 'Full Stack', queries: ['full stack developer', 'full stack engineer', 'fullstack developer', 'web developer', 'software engineer'] },\n  { name: 'Data', queries: ['data engineer', 'data analyst', 'data scientist', 'BI developer', 'big data engineer'] },\n  { name: 'AI', queries: ['AI developer', 'AI engineer', 'machine learning engineer', 'LLM engineer', 'deep learning engineer'] },\n  { name: 'QA', queries: ['QA automation engineer', 'QA engineer', 'software tester', 'test automation engineer', 'QA analyst'] },\n  { name: 'Mobile', queries: ['mobile developer', 'android developer', 'iOS developer', 'react native developer', 'flutter developer'] },\n];\nconst JOB_LEVEL = 'entry';     // HireMe's value for junior / entry-level jobs\nconst WINDOWS_DAYS = [7, 14];  // this week, and two weeks (to get the week before)\n\n// One item per (field, window): the Market Search node runs once per item\nconst items = [];\nfor (const days of WINDOWS_DAYS) {\n  for (const field of FIELDS) {\n    items.push({ json: { field: field.name, queries: field.queries, job_level: JOB_LEVEL, posted_days: days } });\n  }\n}\n\nreturn items;\n"
+      }
+    },
+    {
+      "parameters": {
+        "endpointUrl": "https://hiremetech.com/api/v1/seeker-mcp",
+        "authentication": "mcpOAuth2Api",
+        "tool": {
+          "__rl": true,
+          "value": "search_jobs_broad",
+          "mode": "list"
+        },
+        "parameters": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "queries": "={{ $json.queries }}",
+            "posted_days": "={{ String($json.posted_days) }}",
+            "limit": 50,
+            "job_level": "={{ $json.job_level }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "queries",
+              "displayName": "Queries",
+              "defaultMatch": false,
+              "required": true,
+              "display": true,
+              "type": "array",
+              "defaultValue": "[\n  \"string\"\n]",
+              "removed": false
+            },
+            {
+              "id": "limit",
+              "displayName": "Limit",
+              "defaultMatch": false,
+              "required": false,
+              "display": true,
+              "type": "number",
+              "removed": false
+            },
+            {
+              "id": "location",
+              "displayName": "Location",
+              "defaultMatch": false,
+              "required": false,
+              "display": true,
+              "type": "string",
+              "removed": true
+            },
+            {
+              "id": "region",
+              "displayName": "Region",
+              "defaultMatch": false,
+              "required": false,
+              "display": true,
+              "type": "string",
+              "removed": true
+            },
+            {
+              "id": "max_experience_years",
+              "displayName": "Max Experience Years",
+              "defaultMatch": false,
+              "required": false,
+              "display": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "job_level",
+              "displayName": "Job Level",
+              "defaultMatch": false,
+              "required": false,
+              "display": true,
+              "type": "string",
+              "removed": true
+            },
+            {
+              "id": "job_type",
+              "displayName": "Job Type",
+              "defaultMatch": false,
+              "required": false,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "all",
+                  "value": "all"
+                },
+                {
+                  "name": "remote",
+                  "value": "remote"
+                },
+                {
+                  "name": "hybrid",
+                  "value": "hybrid"
+                },
+                {
+                  "name": "onsite",
+                  "value": "onsite"
+                }
+              ],
+              "removed": true
+            },
+            {
+              "id": "posted_days",
+              "displayName": "Posted Days",
+              "defaultMatch": false,
+              "required": false,
+              "display": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "employment_type",
+              "displayName": "Employment Type",
+              "defaultMatch": false,
+              "required": false,
+              "display": true,
+              "type": "string",
+              "removed": true
+            },
+            {
+              "id": "company",
+              "displayName": "Company",
+              "defaultMatch": false,
+              "required": false,
+              "display": true,
+              "type": "string",
+              "removed": true
+            },
+            {
+              "id": "country",
+              "displayName": "Country",
+              "defaultMatch": false,
+              "required": false,
+              "display": true,
+              "type": "string",
+              "removed": true
+            },
+            {
+              "id": "exclude_job_ids",
+              "displayName": "Exclude Job Ids",
+              "defaultMatch": false,
+              "required": false,
+              "display": true,
+              "type": "string",
+              "removed": true
+            },
+            {
+              "id": "student_only",
+              "displayName": "Student Only",
+              "defaultMatch": false,
+              "required": false,
+              "display": true,
+              "type": "boolean",
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpClient",
+      "typeVersion": 1.1,
+      "position": [
+        -2012,
+        128
+      ],
+      "id": "a7000000-0000-4000-8000-000000000002",
+      "name": "Market Search",
+      "credentials": {
+        "mcpOAuth2Api": {
+          "id": "9I2lPPtCCRKNBJBd",
+          "name": "HireMe account"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "a7000000-0000-4000-8000-000000000003",
+      "name": "Market Radar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1792,
+        128
+      ],
+      "parameters": {
+        "jsCode": "// Market Radar: turns the search results into a count and a trend per field (junior jobs only)\n// Counts unique job ids, so a job found by two phrasings is counted once.\n// Trend: this week (last 7 days) compared with the week before (days 8-14).\n\n// 1. Constants\nconst WEEK_DAYS = 7;\nconst CALL_CAP = 50;           // HireMe returns at most 50 jobs per call\nconst MIN_JOBS_FOR_TREND = 5;  // fewer jobs than this is too little to call a trend\nconst RISING_RATIO = 1.3;      // this week has at least 30% more jobs than the week before\nconst FALLING_RATIO = 0.7;     // this week has at least 30% fewer jobs than the week before\n\nconst TREND = { RISING: 'rising', FALLING: 'falling', STEADY: 'steady', UNKNOWN: 'unknown' };\n\n// 2. Read the job ids from one HireMe answer (null if the call failed)\nconst readJobIds = (json) => {\n  if (json?.error) return null;\n  const raw = json?.structuredContent?.result ?? json?.result;\n  try {\n    const data = typeof raw === 'string' ? JSON.parse(raw) : raw;\n    if (!Array.isArray(data?.jobs)) return null;\n    return data.jobs.map(job => job.job_id ?? job.id).filter(Boolean);\n  } catch (error) {\n    return null;\n  }\n};\n\n// 3. Collect unique jobs per field and window. Answers come back in the same order as the requests\nconst requests = $('Market Fields').all();\nconst answers = $input.all();\nconst stats = {};\nlet failedCalls = 0;\n\nconst emptyStats = () => ({ week: new Set(), twoWeeks: new Set(), weekCapped: false, twoWeeksCapped: false, failed: 0 });\n\nanswers.forEach((answer, index) => {\n  const request = requests[index]?.json;\n  if (!request) return;\n  const field = (stats[request.field] = stats[request.field] ?? emptyStats());\n  const ids = readJobIds(answer.json);\n  if (!ids) {\n    failedCalls++;\n    field.failed++;\n    return;\n  }\n  const isWeek = request.posted_days === WEEK_DAYS;\n  for (const id of ids) (isWeek ? field.week : field.twoWeeks).add(id);\n  if (ids.length >= CALL_CAP) field[isWeek ? 'weekCapped' : 'twoWeeksCapped'] = true;\n});\n\n// 4. Decide the trend. If a search hit the cap, the numbers are incomplete, so there is no trend\nconst decideTrend = (s, week, previousWeek) => {\n  if (s.weekCapped || s.twoWeeksCapped) return TREND.UNKNOWN;\n  if (Math.max(week, previousWeek) < MIN_JOBS_FOR_TREND) return TREND.STEADY;\n  if (week >= previousWeek * RISING_RATIO) return TREND.RISING;\n  if (week <= previousWeek * FALLING_RATIO) return TREND.FALLING;\n  return TREND.STEADY;\n};\n\nconst fields = Object.entries(stats)\n  .filter(([, s]) => s.failed === 0) // a field with a missing answer would show a wrong number\n  .map(([name, s]) => {\n    const week = s.week.size;\n    const previousWeek = [...s.twoWeeks].filter(id => !s.week.has(id)).length;\n    return { name, week, previous_week: previousWeek, capped: s.weekCapped, trend: decideTrend(s, week, previousWeek) };\n  })\n  .sort((a, b) => b.week - a.week);\n\n// 5. One item forward, so the next node (Search Jobs) runs once\nreturn [{ json: { market_radar: { available: fields.length > 0, failed_calls: failedCalls, fields } } }];\n"
+      }
     }
   ],
   "connections": {
@@ -857,7 +1063,7 @@
       "main": [
         [
           {
-            "node": "Search Jobs",
+            "node": "Market Fields",
             "type": "main",
             "index": 0
           }
@@ -902,6 +1108,39 @@
         [
           {
             "node": "CV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Market Fields": {
+      "main": [
+        [
+          {
+            "node": "Market Search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Market Search": {
+      "main": [
+        [
+          {
+            "node": "Market Radar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Market Radar": {
+      "main": [
+        [
+          {
+            "node": "Search Jobs",
             "type": "main",
             "index": 0
           }
