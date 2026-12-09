@@ -1,4 +1,4 @@
-# Job Agent 📡
+# Junior Compass 🧭
 
 An n8n agent that scans the Israeli junior tech job market every week, compares it to my CV, and turns the gaps into a learning plan.
 
