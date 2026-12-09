@@ -23,18 +23,7 @@ It answers two questions:
 
 ### Weekly learning report
 
-```mermaid
-flowchart LR
-    A[Weekly schedule] --> B[Search Jobs<br/>HireMe MCP]
-    B --> C[Pick Jobs<br/>junior filter + dedupe]
-    C --> D[Get Job Details<br/>HireMe MCP]
-    D --> E[Build Jobs Text]
-    E --> F[CV + Preferences]
-    F --> G[Skill analyzer<br/>Gemini + JSON schema]
-    G --> H[Check Links]
-    H --> I[Notion learning board<br/>update or create]
-    H --> J[Build Email] --> K[Gmail]
-```
+![The weekly workflow in n8n](docs/screenshots/canvas.png)
 
 1. **Search Jobs** calls `search_jobs_broad` on the HireMe MCP server with four queries (full stack, backend, junior, AI), up to 2 years of experience, posted in the last 7 days.
 2. **Pick Jobs** drops senior, lead and manager roles and removes duplicates. The same job often appears under several queries, sometimes with a slightly different company name, so it matches on job id and on a normalized title + company.
@@ -49,10 +38,15 @@ A second trigger, **Start → Test Jobs**, runs the same flow on fixed sample jo
 
 ### Job check form
 
-```mermaid
-flowchart LR
-    A[Job Form] --> B[CV + Preferences] --> C[Job Matcher<br/>Gemini + JSON schema] --> D[Build Answer] --> E[Answer page]
-```
+![The job check workflow in n8n](docs/screenshots/canvas-job-check.png)
+
+The form sends the posting and the CV to **Job Matcher** (Gemini with a JSON schema). **Build Answer** checks the result in code and builds the answer page.
+
+### Error alert
+
+<img src="docs/screenshots/canvas-error-alert.png" alt="The error alert workflow in n8n" width="560">
+
+When any run of the other two workflows fails, **Error Trigger** starts this workflow, and it emails me which workflow failed, in which node and why.
 
 ---
 
@@ -106,10 +100,6 @@ The AI returns data, and code decides how it looks, so the design is the same ev
 ---
 
 ## Screenshots
-
-### The weekly workflow in n8n
-
-![The weekly workflow in n8n](docs/screenshots/canvas.png)
 
 ### What I get every week
 
