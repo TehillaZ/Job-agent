@@ -44,7 +44,7 @@ The form sends the posting and the CV to **Job Matcher** (Gemini with a JSON sch
 
 ### Error alert
 
-<img src="docs/screenshots/canvas-error-alert.png" alt="The error alert workflow in n8n" width="560">
+![The error alert workflow in n8n](docs/screenshots/canvas-error-alert.png)
 
 When any run of the other two workflows fails, **Error Trigger** starts this workflow, and it emails me which workflow failed, in which node and why.
 
@@ -73,7 +73,7 @@ I connected with **OAuth** through n8n's MCP Client node, not with a session tok
 
 - **Structured output:** both Gemini calls use a Structured Output Parser with a JSON example. The prompt forbids markdown fences, because a single trailing <code>```</code> broke the parser.
 - **Accurate counts:** Gemini returns `found_in_jobs` (the job numbers) for each skill, and `frequency` must equal its length. Counting a list is more reliable than asking for a number.
-- **Link checking:** Gemini sometimes invents URLs. A resource is removed only when the link is really broken (404, 410, or the domain doesn't exist). Pages blocked by my network filter count as "unchecked", not broken.
+- **Link checking:** Gemini sometimes invents URLs. A resource is removed only when the link is really broken (404, 410, or the domain doesn't exist). A page that doesn't answer in time counts as "unchecked", not broken, so a slow website doesn't lose a good resource.
 - **CV check:** in the job check, Gemini marked Node.js as missing even though it's in my CV's skills list, and a prompt rule didn't fix it. The code now checks every "missing" skill against the CV text and relabels it "in your CV, worth highlighting".
 - **Score rules:** if a posting asks for "at least two of" a list, no single item is a must-have.
 
@@ -85,13 +85,9 @@ I connected with **OAuth** through n8n's MCP Client node, not with a session tok
 - **Stable model:** I switched from a preview Gemini model that returned 503 "high demand" errors to `gemini-2.5-flash`.
 - **No cross-week dedupe on purpose:** the search returns jobs from the last 7 days and runs once a week, so weeks barely overlap. A "seen before" filter would stop the whole run (no email) in a week where every job was already seen.
 
-### Network
+### Why email
 
-I work behind content-filtering networks in Israel. One of them blocks `api.notion.com` and answers with a block page and status 200, so Notion nodes hang or "succeed" with nothing. The agent runs on the network that allows Notion, and the link checker recognizes filter pages so it doesn't report them as broken. n8n runs with the filter's root certificate mounted (`NODE_OPTIONS=--use-openssl-ca`) instead of turning TLS checks off.
-
-### Email instead of Telegram
-
-Telegram is blocked on my network, so the report is an HTML email. It's built from tables and inline styles because Gmail ignores `<style>` blocks, animations and web fonts.
+Email is where I already plan my week. I read it on my phone and my computer, and a weekly report waits there until I have time for it, instead of getting lost in a chat. The report is built from tables and inline styles because Gmail ignores `<style>` blocks, animations and web fonts.
 
 ### Design: "night radar"
 
@@ -144,7 +140,7 @@ docker run -d --rm --name n8n -p 5678:5678 \
   docker.n8n.io/n8nio/n8n
 ```
 
-Open http://localhost:5678. If your network uses a filtering certificate, also mount it to `/opt/custom-certificates`.
+Open http://localhost:5678.
 
 ### 2. Import the workflows
 
