@@ -27,15 +27,15 @@ It answers two questions:
 
 ![The weekly workflow in n8n](docs/screenshots/canvas.png)
 
-0. **Market radar** (Market Fields → Market Search → Market Radar) counts junior (entry-level) jobs in 8 fields (DevOps, Backend, Frontend, Full Stack, Data, AI, QA, Mobile) for this week and the week before, and marks each field as rising, steady or falling.
-1. **Job Queries → Search Jobs** runs 7 searches on HireMe (`search_jobs_broad`), junior (entry-level) jobs only, posted in the last 7 days: the roles I want (junior developer, software engineer, full stack, web developer, AI), other tech fields (data, QA, DevOps, cloud and more), and general words (junior, engineer, developer, student, intern). See "Finding (almost) every junior job" below.
-2. **Pick Jobs** drops senior, lead and manager roles and jobs outside tech (recruiting, accounting, mechanical engineering and so on), keeps student and intern jobs, and removes duplicates. The same job often appears under several queries or is posted twice, sometimes with a slightly different company name, so it matches on job id and on a normalized title + company. It keeps up to 40 jobs.
-3. **Get Job Details** calls `get_job` once per job to get the full description. If fewer than 5 descriptions arrive, Build Jobs Text stops the run on purpose, so I get the error alert instead of a report with nothing behind it.
-4. **Build Jobs Text** keeps only jobs with a real description (less than 200 characters means there is nothing to analyze) and trims each one to 2,500 characters.
-5. **Skill analyzer** (Gemini) extracts the skills of each job, counts them, marks which ones are in my CV, picks the 2–3 most valuable gaps and writes a learning plan and a weekly task.
-6. **Check Links** opens every learning resource Gemini suggested and removes the broken ones.
-7. **Notion:** an existing skill gets its frequency increased, and a new skill gets a new card.
-8. **Gmail:** the weekly report.
+1. **Market radar** (Market Fields → Market Search → Market Radar) counts junior (entry-level) jobs in 8 fields (DevOps, Backend, Frontend, Full Stack, Data, AI, QA, Mobile) for this week and the week before, and marks each field as rising, steady or falling.
+2. **Job Queries → Search Jobs** runs 7 searches on HireMe (`search_jobs_broad`), junior (entry-level) jobs only, posted in the last 7 days: the roles I want (junior developer, software engineer, full stack, web developer, AI), other tech fields (data, QA, DevOps, cloud and more), and general words (junior, engineer, developer, student, intern). See "Finding (almost) every junior job" below.
+3. **Pick Jobs** drops senior, lead and manager roles and jobs outside tech (recruiting, accounting, mechanical engineering and so on), keeps student and intern jobs, and removes duplicates. The same job often appears under several queries or is posted twice, sometimes with a slightly different company name, so it matches on job id and on a normalized title + company. It keeps up to 40 jobs.
+4. **Get Job Details** calls `get_job` once per job to get the full description. If fewer than 5 descriptions arrive, Build Jobs Text stops the run on purpose, so I get the error alert instead of a report with nothing behind it.
+5. **Build Jobs Text** keeps only jobs with a real description (less than 200 characters means there is nothing to analyze) and trims each one to 2,500 characters.
+6. **Skill analyzer** (Gemini) extracts the skills of each job, counts them, marks which ones are in my CV, picks the 2–3 most valuable gaps and writes a learning plan and a weekly task.
+7. **Check Links** opens every learning resource Gemini suggested and removes the broken ones.
+8. **Notion:** an existing skill gets its frequency increased, and a new skill gets a new card.
+9. **Gmail:** the weekly report.
 
 A second trigger, **Start → Test Jobs**, runs the same flow on fixed sample jobs, so I can test changes without using the job search.
 
