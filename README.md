@@ -9,6 +9,8 @@ It answers two questions:
 
 > Built with n8n (self-hosted in Docker), Google Gemini, the HireMe Seeker MCP server, Notion and Gmail.
 
+### 🎬 [Watch the demo video (1:22)](https://drive.google.com/file/d/1GcHUCEatcDp37yfvbn1H28vBVgX83-jj/view?usp=sharing)
+
 ---
 
 ## What's inside
